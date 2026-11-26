@@ -1,0 +1,261 @@
+{
+  "generated_at": "2026-11-26 13:54:09",
+  "reviews": [
+    {
+      "generated_at": "2026-11-26 12:57:25",
+      "summary": {
+        "week": "2026-W48",
+        "start_date": "2026-11-23",
+        "end_date": "2026-11-29",
+        "total_picks": 12,
+        "filled_count": 12,
+        "unfilled_count": 0,
+        "tp_count": 2,
+        "sl_count": 2,
+        "holding_count": 8,
+        "win_count": 9,
+        "win_rate_pct": 75.0,
+        "avg_ret_pct": 2.58,
+        "sum_ret_pct": 30.98,
+        "avg_win_pct": 5.29,
+        "avg_loss_pct": -5.55,
+        "profit_factor": "2.86",
+        "avg_mfe_pct": 5.93,
+        "avg_mae_pct": -3.74
+      },
+      "old_version": "1.0.0",
+      "new_version": "1.1.0",
+      "updated": true,
+      "changes": [
+        "因子权重 **开盘动能** (`opening_momentum`): `0.220` → `0.229` (上调 0.009，相关性 r=+0.13)",
+        "因子权重 **量比资金** (`volume_surge`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.38)",
+        "因子权重 **均线趋势** (`trend_alignment`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.41)",
+        "因子权重 **箱体突破** (`breakout_position`): `0.150` → `0.153` (上调 0.003，相关性 r=+0.18)",
+        "开盘高开上限 `max_open_gap_pct`: `5.5%` → `5.2%`（亏损股平均高开 3.54% 显著高于盈利股 1.59%，抑制早盘追高）"
+      ]
+    }
+  ],
+  "formula_history": [
+    {
+      "version": "1.1.0",
+      "date": "2026-11-26",
+      "week": "2026-W48",
+      "reason": "2026-W48 周度复盘自动迭代（胜率 75.0%，平均净收益 +2.58%）",
+      "metrics": {
+        "week": "2026-W48",
+        "start_date": "2026-11-23",
+        "end_date": "2026-11-29",
+        "total_picks": 12,
+        "filled_count": 12,
+        "unfilled_count": 0,
+        "tp_count": 2,
+        "sl_count": 2,
+        "holding_count": 8,
+        "win_count": 9,
+        "win_rate_pct": 75.0,
+        "avg_ret_pct": 2.58,
+        "sum_ret_pct": 30.98,
+        "avg_win_pct": 5.29,
+        "avg_loss_pct": -5.55,
+        "profit_factor": "2.86",
+        "avg_mfe_pct": 5.93,
+        "avg_mae_pct": -3.74
+      },
+      "changes": [
+        "因子权重 **开盘动能** (`opening_momentum`): `0.220` → `0.229` (上调 0.009，相关性 r=+0.13)",
+        "因子权重 **量比资金** (`volume_surge`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.38)",
+        "因子权重 **均线趋势** (`trend_alignment`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.41)",
+        "因子权重 **箱体突破** (`breakout_position`): `0.150` → `0.153` (上调 0.003，相关性 r=+0.18)",
+        "开盘高开上限 `max_open_gap_pct`: `5.5%` → `5.2%`（亏损股平均高开 3.54% 显著高于盈利股 1.59%，抑制早盘追高）"
+      ],
+      "factor_weights": {
+        "opening_momentum": 0.2289,
+        "volume_surge": 0.1943,
+        "trend_alignment": 0.1944,
+        "breakout_position": 0.1531,
+        "rsi_health": 0.1285,
+        "volatility_quality": 0.1008
+      }
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-11-20",
+      "reason": "初始化A股早盘多因子动量量化选股公式（开盘动能 + 量比资金 + 均线趋势 + 20日突破 + RSI健康度 + 波动估值质量），默认覆盖沪深主板，止盈止损基于ATR14动态计算且盈亏比>=2:1。",
+      "metrics": null,
+      "changes": []
+    }
+  ],
+  "tail_formula_history": [
+    {
+      "version": "2.0.0",
+      "date": "2026-11-26",
+      "aligned_morning_version": "1.1.0",
+      "reason": "针对 v1.0.0 尾盘票次日上涨空间不足问题，结合 2026-W48 早盘公式 v1.1.0 因子归因结论进行架构级升级：由追高微利套利转向多头箱体蓄势与高ATR中小盘波段突破。",
+      "changes": [
+        "抑制日内追高透支（对齐 v1.1.0 防追高结论）：日内涨幅过滤由 [1.8%, 6.8%] 下移至 [-0.5%, 4.0%]（甜点 [0.5%, 3.2%]），新增开盘高开上限 max_open_gap_pct=3.5% 与分时均价偏离上限 max_vs_vwap_pct=2.4%",
+        "强化 20日箱体蓄势突破核心正因子（对齐 v1.1.0 最高正相关因子 r=+0.18）：box_breakout_coil 权重由 0.13 大幅上调至 0.22，硬性限定 pos_20d 在 [0.62, 1.15] 且价格站上 MA20",
+        "根治低波动大白马涨不动痛点：新增股性弹性因子 elasticity_atr_cap（权重 0.20），流通市值上限由 1200亿 收紧至 350亿（优选 45~200亿），硬性要求 ATR14% >= 3.3% 且换手率 >= 3.0%",
+        "控制爆量衰竭（对齐 v1.1.0 量比负相关 r=-0.38）：量比上限由 6.0 收紧至 3.8（甜点 [1.1, 2.6]），volume_accumulation 权重下调至 0.10",
+        "新增 3日冷却去重与同日早盘去重机制：杜绝连续多日重复选入高位标的",
+        "升级分批止盈与高盈亏比风控体系：主目标止盈由 0.9×ATR（2.5%~5.5%）上调至 2.1×ATR（5.5%~14.0%，最小盈亏比 1.85:1），同步提供次日 +3.5%~+6% 减半仓锁盈位与 1.05×ATR 容错止损位（最长持仓 3 日）"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-11-23",
+      "reason": "初始化A股尾盘超短线 T+1 隔夜套利量化公式（14:30 尾盘低吸 → 次日早盘冲高兑现）。",
+      "changes": []
+    }
+  ],
+  "current_morning_formula": {
+    "version": "1.1.0",
+    "updated_at": "2026-11-26",
+    "description": "A股早盘多因子动量量化选股公式 v1.0.0（沪深主板短线动量量价策略）",
+    "universe": {
+      "allowed_boards": [
+        "main"
+      ],
+      "exclude_st": true,
+      "min_price": 5.0,
+      "max_price": 120.0,
+      "min_float_cap_yi": 30.0,
+      "max_float_cap_yi": 1500.0,
+      "min_amount_wan": 1500.0,
+      "min_turnover_pct": 0.2,
+      "max_turnover_pct": 12.0,
+      "min_open_gap_pct": 0.3,
+      "max_open_gap_pct": 5.2,
+      "min_pct_chg": 0.5,
+      "max_pct_chg": 6.8,
+      "min_intraday_vs_open_pct": -0.8,
+      "top_k_candidates_for_kline": 50,
+      "pick_count": 3
+    },
+    "factor_weights": {
+      "opening_momentum": 0.2289,
+      "volume_surge": 0.1943,
+      "trend_alignment": 0.1944,
+      "breakout_position": 0.1531,
+      "rsi_health": 0.1285,
+      "volatility_quality": 0.1008
+    },
+    "factor_params": {
+      "ideal_open_gap_min": 0.8,
+      "ideal_open_gap_max": 3.5,
+      "ideal_volume_ratio_min": 1.8,
+      "ideal_volume_ratio_max": 6.0,
+      "ideal_rsi_min": 52.0,
+      "ideal_rsi_max": 72.0,
+      "ideal_atr_pct_min": 2.0,
+      "ideal_atr_pct_max": 4.8
+    },
+    "pricing": {
+      "buy_pullback_atr": 0.15,
+      "buy_zone_half_atr": 0.12,
+      "stop_loss_atr": 1.25,
+      "min_stop_loss_pct": 0.03,
+      "max_stop_loss_pct": 0.065,
+      "take_profit_atr": 2.6,
+      "min_risk_reward_ratio": 2.0,
+      "min_take_profit_pct": 0.06,
+      "max_take_profit_pct": 0.18,
+      "round_trip_cost_pct": 0.0015
+    },
+    "evolution": {
+      "learning_rate": 0.08,
+      "min_weight": 0.05,
+      "max_weight": 0.35,
+      "min_trades_for_update": 3
+    }
+  },
+  "current_tail_formula": {
+    "version": "2.0.0",
+    "updated_at": "2026-11-26",
+    "aligned_morning_version": "1.1.0",
+    "description": "A股尾盘多头蓄势与高弹性突破量化公式 v2.0.0（融合早盘 v1.1.0 归因：聚焦20日箱体上沿蓄势 + 高ATR中小盘弹性 + 抑制日内高开追涨透支，博弈 T+1~T+3 波段主升）",
+    "universe": {
+      "allowed_boards": [
+        "main"
+      ],
+      "exclude_st": true,
+      "min_price": 5.0,
+      "max_price": 95.0,
+      "min_float_cap_yi": 35.0,
+      "max_float_cap_yi": 350.0,
+      "min_amount_wan": 18000.0,
+      "min_turnover_pct": 3.0,
+      "max_turnover_pct": 12.5,
+      "min_volume_ratio": 1.0,
+      "max_volume_ratio": 3.8,
+      "max_open_gap_pct": 3.5,
+      "min_pct_chg": -0.5,
+      "max_pct_chg": 4.0,
+      "min_close_pos": 0.68,
+      "max_pullback_from_high_pct": -1.8,
+      "min_vs_vwap_pct": -0.1,
+      "max_vs_vwap_pct": 2.4,
+      "cooldown_recent_days": 3,
+      "exclude_same_day_morning_picks": true,
+      "exclude_open_positions": true,
+      "top_k_candidates_for_kline": 60,
+      "pick_count": 3
+    },
+    "kline_filters": {
+      "require_above_ma20": true,
+      "min_ma5_vs_ma20_ratio": 0.985,
+      "min_atr14_pct": 3.3,
+      "max_atr14_pct": 9.0,
+      "min_pos_20d": 0.62,
+      "max_pos_20d": 1.15,
+      "min_rsi14": 48.0,
+      "max_rsi14": 75.5,
+      "max_ret_5d_pct": 11.0,
+      "max_dist_ma20_pct": 12.5
+    },
+    "factor_weights": {
+      "box_breakout_coil": 0.22,
+      "elasticity_atr_cap": 0.2,
+      "tail_coil_strength": 0.2,
+      "mild_launch_momentum": 0.16,
+      "trend_ma_alignment": 0.12,
+      "volume_accumulation": 0.1
+    },
+    "factor_params": {
+      "ideal_pos_20d_min": 0.76,
+      "ideal_pos_20d_max": 1.06,
+      "ideal_atr_pct_min": 3.8,
+      "ideal_atr_pct_max": 6.8,
+      "ideal_float_cap_min": 45.0,
+      "ideal_float_cap_max": 200.0,
+      "ideal_pct_chg_min": 0.5,
+      "ideal_pct_chg_max": 3.2,
+      "ideal_turnover_min": 3.5,
+      "ideal_turnover_max": 9.0,
+      "ideal_volume_ratio_min": 1.1,
+      "ideal_volume_ratio_max": 2.6,
+      "ideal_rsi_min": 52.0,
+      "ideal_rsi_max": 70.0
+    },
+    "pricing": {
+      "buy_pullback_pct": 0.003,
+      "buy_zone_half_pct": 0.005,
+      "partial_tp_atr": 0.95,
+      "min_partial_tp_pct": 0.035,
+      "max_partial_tp_pct": 0.06,
+      "take_profit_atr": 2.1,
+      "min_risk_reward_ratio": 1.85,
+      "min_take_profit_pct": 0.055,
+      "max_take_profit_pct": 0.14,
+      "stop_loss_atr": 1.05,
+      "min_stop_loss_pct": 0.028,
+      "max_stop_loss_pct": 0.052,
+      "max_hold_days": 3
+    }
+  },
+  "weekly_reports": [
+    {
+      "week": "2026-W48",
+      "markdown": "# A股量化选股周度复盘与公式迭代报告（2026-W48）\n\n- **复盘周期**：2026-11-23 至 2026-11-29\n- **生成时间**：2026-11-26 12:57:25 (Asia/Shanghai)\n- **公式迭代**：`v1.0.0` → `v1.1.0`\n\n## 一、本周核心盈亏总览（含双边千分之1.5模拟交易成本 & A股T+1规则）\n\n- **本周推荐标的**：`12` 只（已成交 `12` 只 ｜ 未成交 `0` 只）\n- **交易结果分布**：触发止盈 `2` ｜ 触发止损 `2` ｜ 仍持仓 `8`\n- **胜率**：`75.0%`（盈利 `9` 笔 / 已成交 `12` 笔）\n- **单笔平均净收益率**：`+2.58%`（等权累计收益贡献：`+30.98%`）\n- **平均盈利 / 平均亏损**：`+5.29%` / `-5.55%` ｜ 盈亏因子(Profit Factor)：`2.86`\n- **平均最大浮盈(MFE) / 最大浮亏(MAE)**：`+5.93%` / `-3.74%`\n\n## 二、逐笔选股交易明细\n\n| 选股日 | 代码 | 名称 | 量化分 | 计划买入 | 计划止盈 | 计划止损 | 实际成交 | 退出/收盘价 | 状态 | 净收益率 | MFE / MAE |\n| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 2026-11-23 | `601689` | **拓普集团** | 87.8 | 49.60 | 56.03 | 46.50 | 49.60 | 56.03 | 触发止盈 | **+12.81%** | +13.5% / -3.7% |\n| 2026-11-23 | `000823` | **超声电子** | 73.7 | 19.16 | 22.60 | 17.91 | 19.16 | 19.32 | 周末持仓(浮盈浮亏) | **+0.69%** | +8.9% / -3.4% |\n| 2026-11-23 | `605577` | **龙版传媒** | 67.9 | 16.51 | 19.48 | 15.44 | 16.51 | 19.48 | 触发止盈 | **+17.84%** | +21.3% / -3.4% |\n| 2026-11-24 | `000815` | **美利云** | 89.6 | 14.08 | 16.08 | 13.16 | 14.08 | 14.14 | 周末持仓(浮盈浮亏) | **+0.28%** | +4.8% / -6.0% |\n| 2026-11-24 | `603650` | **彤程新材** | 86.4 | 48.96 | 57.14 | 45.77 | 48.96 | 45.77 | 触发止损 | **-6.67%** | +1.9% / -10.2% |\n| 2026-11-24 | `603220` | **中贝通信** | 84.5 | 14.84 | 16.93 | 13.87 | 14.84 | 13.83 | 跳空止损 | **-6.96%** | +1.5% / -11.7% |\n| 2026-11-25 | `002642` | **荣联科技** | 76.4 | 8.02 | 8.90 | 7.60 | 8.02 | 8.54 | 持仓中(当日T+0) | **+6.33%** | +6.5% / -1.5% |\n| 2026-11-25 | `603206` | **嘉环科技** | 66.6 | 15.06 | 17.44 | 14.08 | 15.06 | 14.63 | 持仓中(当日T+0) | **-3.01%** | +4.9% / -3.7% |\n| 2026-11-25 | `603360` | **百傲化学** | 65.6 | 9.79 | 11.25 | 9.15 | 9.79 | 10.56 | 持仓中(当日T+0) | **+7.72%** | +7.9% / -1.2% |\n| 2026-11-26 | `603236` | **移远通信** | 85.6 | 78.33 | 90.90 | 73.24 | 78.33 | 78.96 | 当日建仓(T+0) | **+0.65%** | +0.0% / +0.0% |\n| 2026-11-26 | `000158` | **常山北明** | 74.1 | 12.58 | 14.53 | 11.76 | 12.58 | 12.68 | 当日建仓(T+0) | **+0.64%** | +0.0% / +0.0% |\n| 2026-11-26 | `002913` | **奥士康** | 66.6 | 57.88 | 68.30 | 54.12 | 57.88 | 58.35 | 当日建仓(T+0) | **+0.66%** | +0.0% / +0.0% |\n\n## 三、六大因子归因分析\n\n| 因子 | 代码 | 盈利股均分 | 亏损股均分 | 收益相关性(r) | 旧权重 | 新权重 |\n| :--- | :--- | :---: | :---: | :---: | :---: | :---: |\n| 开盘动能 | `opening_momentum` | 90.8 | 82.6 | +0.132 | 0.220 | **0.229** |\n| 量比资金 | `volume_surge` | 56.6 | 62.5 | -0.384 | 0.200 | **0.194** |\n| 均线趋势 | `trend_alignment` | 78.4 | 82.1 | -0.409 | 0.200 | **0.194** |\n| 箱体突破 | `breakout_position` | 72.3 | 82.6 | +0.176 | 0.150 | **0.153** |\n| RSI健康 | `rsi_health` | 94.3 | 100.0 | -0.218 | 0.130 | **0.129** |\n| 波动估值 | `volatility_quality` | 62.9 | 66.7 | -0.038 | 0.100 | **0.101** |\n\n## 四、量化公式更新说明\n\n- 因子权重 **开盘动能** (`opening_momentum`): `0.220` → `0.229` (上调 0.009，相关性 r=+0.13)\n- 因子权重 **量比资金** (`volume_surge`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.38)\n- 因子权重 **均线趋势** (`trend_alignment`): `0.200` → `0.194` (下调 0.006，相关性 r=-0.41)\n- 因子权重 **箱体突破** (`breakout_position`): `0.150` → `0.153` (上调 0.003，相关性 r=+0.18)\n- 开盘高开上限 `max_open_gap_pct`: `5.5%` → `5.2%`（亏损股平均高开 3.54% 显著高于盈利股 1.59%，抑制早盘追高）\n\n> **注**：复盘采用保守模拟规则（A股 T+1 限制；若次日同时触及止盈与止损价，保守按先触及止损处理；扣除 0.15% 模拟双边手续费与印花税）。\n"
+    }
+  ]
+}

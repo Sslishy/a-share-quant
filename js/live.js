@@ -1,0 +1,476 @@
+/* Browser-side live A-share JSONP fetcher (EastMoney) + client-side CYQ chip calculator */
+(function (global) {
+  'use strict';
+
+  let cbSeq = 1;
+
+  function toSecid(code) {
+    const c = String(code || '').trim();
+    const market = (c.startsWith('6') || c.startsWith('9')) ? '1' : '0';
+    return `${market}.${c}`;
+  }
+
+  function toSymbol(code) {
+    const c = String(code || '').trim();
+    if (c.startsWith('6') || c.startsWith('9')) return 'sh' + c;
+    if (c.startsWith('0') || c.startsWith('2') || c.startsWith('3')) return 'sz' + c;
+    return 'bj' + c;
+  }
+
+  function jsonp(url, params, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+      const cbName = `__qcb_${Date.now()}_${cbSeq++}`;
+      const qs = new URLSearchParams(Object.assign({}, params, { cb: cbName }));
+      const script = document.createElement('script');
+      let done = false;
+
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { delete global[cbName]; } catch (_) { global[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('实时接口请求超时'));
+      }, timeoutMs);
+
+      global[cbName] = (payload) => {
+        cleanup();
+        resolve(payload);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('实时接口网络不可用'));
+      };
+      script.src = `${url}?${qs.toString()}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  function num(v, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function round(v, dec = 2) {
+    const m = Math.pow(10, dec);
+    return Math.round(v * m) / m;
+  }
+
+  async function fetchLiveQuoteAndFlow(code) {
+    const secid = toSecid(code);
+    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/get', {
+      secid,
+      fields: 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197',
+    });
+    const d = payload && payload.data;
+    if (!d || !num(d.f43)) throw new Error('未找到该股票实时行情');
+    const toWan = (k) => round(num(d[k]) / 10000, 2);
+    const superIn = toWan('f138'), superOut = toWan('f139'), superNet = toWan('f140');
+    const largeIn = toWan('f141'), largeOut = toWan('f142'), largeNet = toWan('f143');
+    const medIn = toWan('f144'), medOut = toWan('f145'), medNet = toWan('f146');
+    const smallIn = toWan('f147'), smallOut = toWan('f148'), smallNet = toWan('f149');
+    return {
+      code: String(d.f57 || code),
+      name: String(d.f58 || code),
+      price: round(num(d.f43) / 100, 3),
+      high: round(num(d.f44) / 100, 3),
+      low: round(num(d.f45) / 100, 3),
+      open: round(num(d.f46) / 100, 3),
+      pre_close: round(num(d.f60) / 100, 3),
+      volume_lots: round(num(d.f47), 1),
+      amount_wan: round(num(d.f48) / 10000, 2),
+      volume_ratio: round(num(d.f50) / 100, 2),
+      turnover_pct: round(num(d.f168) / 100, 2),
+      pct_chg: round(num(d.f170) / 100, 2),
+      total_cap_yi: round(num(d.f116) / 1e8, 2),
+      float_cap_yi: round(num(d.f117) / 1e8, 2),
+      pe_ttm: d.f162 !== '-' ? round(num(d.f162) / 100, 2) : -1,
+      pb: d.f167 !== '-' ? round(num(d.f167) / 100, 2) : -1,
+      today_flow: {
+        main: { inflow: round(superIn + largeIn, 2), outflow: round(superOut + largeOut, 2), net: toWan('f137'), ratio: round(num(d.f193) / 100, 2) },
+        super_large: { inflow: superIn, outflow: superOut, net: superNet, ratio: round(num(d.f194) / 100, 2) },
+        large: { inflow: largeIn, outflow: largeOut, net: largeNet, ratio: round(num(d.f195) / 100, 2) },
+        medium: { inflow: medIn, outflow: medOut, net: medNet, ratio: round(num(d.f196) / 100, 2) },
+        small: { inflow: smallIn, outflow: smallOut, net: smallNet, ratio: round(num(d.f197) / 100, 2) },
+      },
+    };
+  }
+
+  async function fetchLiveIntraday(code) {
+    const secid = toSecid(code);
+    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/trends2/get', {
+      secid,
+      fields1: 'f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13',
+      fields2: 'f51,f52,f53,f54,f55,f56,f57,f58',
+      ndays: '1',
+    });
+    const d = payload && payload.data;
+    const trends = (d && d.trends) || [];
+    const points = [];
+    let dateStr = '';
+    for (const line of trends) {
+      const p = line.split(',');
+      if (p.length < 8) continue;
+      const parts = p[0].split(' ');
+      if (!dateStr && parts.length > 1) dateStr = parts[0];
+      const hhmm = parts[parts.length - 1];
+      if (hhmm < '09:30') continue;
+      const price = num(p[2]);
+      if (price <= 0) continue;
+      points.push({
+        time: hhmm,
+        price: round(price, 3),
+        avg: round(num(p[7], price), 3),
+        volume: round(num(p[5]), 1),
+        amount: round(num(p[6]), 1),
+      });
+    }
+    return { date: dateStr, pre_close: round(num(d && d.preClose), 3), source: 'live-eastmoney', points };
+  }
+
+  async function fetchLiveIntradayFlow(code) {
+    const secid = toSecid(code);
+    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/fflow/kline/get', {
+      secid,
+      lmt: '0',
+      klt: '1',
+      fields1: 'f1,f2,f3,f7',
+      fields2: 'f51,f52,f53,f54,f55,f56',
+    });
+    const klines = (payload && payload.data && payload.data.klines) || [];
+    return klines.map((line) => {
+      const p = line.split(',');
+      const hhmm = p[0].includes(' ') ? p[0].split(' ').pop() : p[0];
+      return {
+        time: hhmm,
+        main_net: round(num(p[1]) / 10000, 2),
+        small_net: round(num(p[2]) / 10000, 2),
+        medium_net: round(num(p[3]) / 10000, 2),
+        large_net: round(num(p[4]) / 10000, 2),
+        super_net: round(num(p[5]) / 10000, 2),
+      };
+    });
+  }
+
+  async function fetchLiveDailyFlow(code, days = 20) {
+    const secid = toSecid(code);
+    const payload = await jsonp('https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get', {
+      secid,
+      lmt: String(days),
+      klt: '101',
+      fields1: 'f1,f2,f3,f7',
+      fields2: 'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63',
+    });
+    const klines = (payload && payload.data && payload.data.klines) || [];
+    return klines.map((line) => {
+      const p = line.split(',');
+      return {
+        date: p[0],
+        main_net: round(num(p[1]) / 10000, 2),
+        small_net: round(num(p[2]) / 10000, 2),
+        medium_net: round(num(p[3]) / 10000, 2),
+        large_net: round(num(p[4]) / 10000, 2),
+        super_net: round(num(p[5]) / 10000, 2),
+        main_ratio: round(num(p[6]), 2),
+        small_ratio: round(num(p[7]), 2),
+        medium_ratio: round(num(p[8]), 2),
+        large_ratio: round(num(p[9]), 2),
+        super_ratio: round(num(p[10]), 2),
+        close: round(num(p[11]), 3),
+        pct_chg: round(num(p[12]), 2),
+      };
+    });
+  }
+
+  async function fetchLiveKline(code, days = 120) {
+    const secid = toSecid(code);
+    const payload = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get', {
+      secid,
+      fields1: 'f1,f2,f3',
+      fields2: 'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61',
+      klt: '101',
+      fqt: '1',
+      lmt: String(days),
+      end: '20500101',
+    });
+    const klines = (payload && payload.data && payload.data.klines) || [];
+    const bars = klines.map((line) => {
+      const p = line.split(',');
+      return {
+        date: p[0],
+        open: round(num(p[1]), 3),
+        close: round(num(p[2]), 3),
+        high: round(num(p[3]), 3),
+        low: round(num(p[4]), 3),
+        volume: round(num(p[5]), 2),
+        amount_wan: round(num(p[6]) / 10000, 2),
+        pct_chg: round(num(p[8]), 2),
+        turnover: round(num(p[10]), 3),
+      };
+    });
+    const closes = bars.map((b) => b.close);
+    bars.forEach((b, i) => {
+      [5, 10, 20, 60].forEach((w) => {
+        if (i + 1 >= w) {
+          let s = 0;
+          for (let j = i + 1 - w; j <= i; j++) s += closes[j];
+          b['ma' + w] = round(s / w, 3);
+        } else {
+          b['ma' + w] = null;
+        }
+      });
+    });
+    return bars;
+  }
+
+  function computeChipJS(kline, flowDaily, curPrice, bins = 64) {
+    if (!kline || !kline.length) return {};
+    let minP = Infinity, maxP = -Infinity;
+    kline.forEach((b) => {
+      if (b.low > 0 && b.low < minP) minP = b.low;
+      if (b.high > maxP) maxP = b.high;
+    });
+    if (!Number.isFinite(minP) || !Number.isFinite(maxP)) return {};
+    minP *= 0.98;
+    maxP *= 1.02;
+    if (maxP <= minP) maxP = minP + 1;
+    const step = (maxP - minP) / bins;
+    const prices = Array.from({ length: bins }, (_, i) => minP + (i + 0.5) * step);
+    let dist = new Array(bins).fill(0);
+    const avgVol = kline.slice(-20).reduce((a, b) => a + (b.volume || 0), 0) / Math.max(1, kline.slice(-20).length);
+
+    kline.forEach((b, idx) => {
+      const avgP = (b.open + b.close * 2 + b.high + b.low) / 5;
+      let to = (b.turnover || 0) / 100;
+      if (to <= 0) {
+        const rel = avgVol > 0 ? (b.volume || 0) / avgVol : 1;
+        to = Math.min(0.25, Math.max(0.005, 0.025 * rel));
+      }
+      const decay = Math.max(0, 1 - Math.min(0.95, to));
+      if (idx > 0) dist = dist.map((v) => v * decay);
+      const weights = new Array(bins).fill(0);
+      let wSum = 0;
+      const sLo = Math.max(avgP - b.low, step * 0.6);
+      const sHi = Math.max(b.high - avgP, step * 0.6);
+      for (let i = 0; i < bins; i++) {
+        const p = prices[i];
+        if (p >= b.low - step * 0.5 && p <= b.high + step * 0.5) {
+          const w = p <= avgP ? Math.max(0.05, 1 - (avgP - p) / sLo) : Math.max(0.05, 1 - (p - avgP) / sHi);
+          weights[i] = w;
+          wSum += w;
+        }
+      }
+      if (wSum <= 0) {
+        let best = 0;
+        for (let i = 1; i < bins; i++) if (Math.abs(prices[i] - avgP) < Math.abs(prices[best] - avgP)) best = i;
+        weights[best] = 1;
+        wSum = 1;
+      }
+      const addMass = idx === 0 ? 1 : Math.min(0.95, to);
+      for (let i = 0; i < bins; i++) {
+        if (weights[i] > 0) dist[i] += addMass * (weights[i] / wSum);
+      }
+    });
+
+    const tot = dist.reduce((a, b) => a + b, 0);
+    if (tot <= 0) return {};
+    const norm = dist.map((v) => v / tot);
+    const refP = curPrice > 0 ? curPrice : kline[kline.length - 1].close;
+    let avgCost = 0, profit = 0, peakIdx = 0;
+    for (let i = 0; i < bins; i++) {
+      avgCost += prices[i] * norm[i];
+      if (prices[i] <= refP) profit += norm[i] * 100;
+      if (norm[i] > norm[peakIdx]) peakIdx = i;
+    }
+    const qPrice = (q) => {
+      let acc = 0;
+      for (let i = 0; i < bins; i++) { acc += norm[i]; if (acc >= q) return prices[i]; }
+      return prices[bins - 1];
+    };
+    const p05 = qPrice(0.05), p95 = qPrice(0.95), p15 = qPrice(0.15), p85 = qPrice(0.85);
+    const flowMap = {};
+    (flowDaily || []).forEach((r) => { flowMap[r.date] = r; });
+
+    const calcWin = (n) => {
+      const sub = kline.slice(-n);
+      let totAmt = 0, totSh = 0, mfNum = 0, mfDen = 0;
+      sub.forEach((b) => {
+        const typ = (b.open + b.close * 2 + b.high + b.low) / 5;
+        let dv = typ;
+        if (b.amount_wan > 0 && b.volume > 0) {
+          const v = (b.amount_wan * 10000) / (b.volume * 100);
+          if (v >= b.low * 0.85 && v <= b.high * 1.15) dv = v;
+        }
+        totAmt += dv * Math.max(b.volume, 1) * 100;
+        totSh += Math.max(b.volume, 1) * 100;
+        const fr = flowMap[b.date];
+        let w = Math.max(b.volume, 1);
+        if (fr) {
+          w = fr.main_net > 0 ? w * (1 + Math.min(2.5, Math.abs(fr.main_ratio || 0) / 10))
+            : w * Math.max(0.35, 1 - Math.min(0.65, Math.abs(fr.main_ratio || 0) / 25));
+        }
+        mfNum += dv * w;
+        mfDen += w;
+      });
+      const vwap = round(totSh > 0 ? totAmt / totSh : refP, 2);
+      const mc = round(mfDen > 0 ? mfNum / mfDen : vwap, 2);
+      return { vwap, main_cost: mc, vs_main_pct: mc > 0 ? round((refP / mc - 1) * 100, 2) : 0 };
+    };
+
+    const maxW = Math.max(...norm, 1e-6);
+    const histogram = prices.map((p, i) => ({
+      price: round(p, 2),
+      weight: round(norm[i] * 100, 3),
+      rel: round(norm[i] / maxW, 3),
+    })).filter((x) => x.rel >= 0.01);
+
+    return {
+      current_price: round(refP, 2),
+      avg_cost: round(avgCost, 2),
+      vs_avg_cost_pct: avgCost > 0 ? round((refP / avgCost - 1) * 100, 2) : 0,
+      peak_price: round(prices[peakIdx], 2),
+      profit_ratio_pct: round(profit, 1),
+      trapped_ratio_pct: round(Math.max(0, 100 - profit), 1),
+      range_90: [round(p05, 2), round(p95, 2)],
+      concentration_90_pct: round(((p95 - p05) / Math.max(p95 + p05, 1e-6)) * 100, 2),
+      range_70: [round(p15, 2), round(p85, 2)],
+      concentration_70_pct: round(((p85 - p15) / Math.max(p85 + p15, 1e-6)) * 100, 2),
+      horizons: { d5: calcWin(5), d10: calcWin(10), d20: calcWin(20), d60: calcWin(60) },
+      histogram,
+    };
+  }
+
+  function summarizeFlow(daily) {
+    const dl = (daily || []).slice(-20);
+    const sum = (arr) => round(arr.reduce((a, b) => a + (b.main_net || 0), 0), 2);
+    let streak = 0;
+    if (dl.length) {
+      const sign = dl[dl.length - 1].main_net >= 0 ? 1 : -1;
+      for (let i = dl.length - 1; i >= 0; i--) {
+        if ((dl[i].main_net >= 0 && sign > 0) || (dl[i].main_net < 0 && sign < 0)) streak += sign;
+        else break;
+      }
+    }
+    return {
+      net_5d_wan: sum(dl.slice(-5)),
+      net_10d_wan: sum(dl.slice(-10)),
+      net_20d_wan: sum(dl),
+      inflow_days_20d: dl.filter((r) => r.main_net > 0).length,
+      total_days: dl.length,
+      streak_days: streak,
+    };
+  }
+
+  async function refreshStockLive(code, existingBundle) {
+    const [quoteRes, intraRes, intraFlowRes, dailyFlowRes, klineRes] = await Promise.allSettled([
+      fetchLiveQuoteAndFlow(code),
+      fetchLiveIntraday(code),
+      fetchLiveIntradayFlow(code),
+      fetchLiveDailyFlow(code, 20),
+      existingBundle && existingBundle.kline && existingBundle.kline.length ? Promise.resolve(null) : fetchLiveKline(code, 120),
+    ]);
+
+    const base = existingBundle ? JSON.parse(JSON.stringify(existingBundle)) : {
+      code,
+      symbol: toSymbol(code),
+      secid: toSecid(code),
+      name: code,
+      pick_history: [],
+      quote: {},
+      kline: [],
+      intraday: { points: [] },
+      capital_flow: { daily: [], intraday: [], summary: {} },
+      chip_cost: {},
+    };
+
+    if (quoteRes.status === 'fulfilled' && quoteRes.value) {
+      base.quote = quoteRes.value;
+      base.name = quoteRes.value.name || base.name;
+    } else if (!existingBundle) {
+      throw quoteRes.reason || new Error('拉取实时行情失败');
+    }
+
+    if (intraRes.status === 'fulfilled' && intraRes.value && intraRes.value.points.length) {
+      base.intraday = intraRes.value;
+    }
+    if (intraFlowRes.status === 'fulfilled' && intraFlowRes.value && intraFlowRes.value.length) {
+      base.capital_flow = base.capital_flow || {};
+      base.capital_flow.intraday = intraFlowRes.value;
+    }
+    if (dailyFlowRes.status === 'fulfilled' && dailyFlowRes.value && dailyFlowRes.value.length) {
+      base.capital_flow = base.capital_flow || {};
+      base.capital_flow.daily = dailyFlowRes.value;
+    }
+    if (klineRes.status === 'fulfilled' && klineRes.value && klineRes.value.length) {
+      base.kline_full = klineRes.value;
+      base.kline = klineRes.value.slice(-90);
+    }
+
+    // Merge today's live flow into daily list
+    const tf = base.quote && base.quote.today_flow;
+    const todayDate = (base.intraday && base.intraday.date) || (base.kline && base.kline.length ? base.kline[base.kline.length - 1].date : '');
+    if (tf && todayDate) {
+      const dl = (base.capital_flow && base.capital_flow.daily) ? base.capital_flow.daily.slice() : [];
+      const entry = {
+        date: todayDate,
+        main_net: tf.main.net,
+        small_net: tf.small.net,
+        medium_net: tf.medium.net,
+        large_net: tf.large.net,
+        super_net: tf.super_large.net,
+        main_ratio: tf.main.ratio,
+        small_ratio: tf.small.ratio,
+        medium_ratio: tf.medium.ratio,
+        large_ratio: tf.large.ratio,
+        super_ratio: tf.super_large.ratio,
+        close: base.quote.price,
+        pct_chg: base.quote.pct_chg,
+      };
+      if (dl.length && dl[dl.length - 1].date === todayDate) dl[dl.length - 1] = entry;
+      else if (!dl.length || todayDate > dl[dl.length - 1].date) dl.push(entry);
+      base.capital_flow.daily = dl.slice(-20);
+    }
+
+    if (base.capital_flow && base.capital_flow.daily) {
+      base.capital_flow.summary = summarizeFlow(base.capital_flow.daily);
+    }
+
+    // Update last K-line bar with live quote if same date
+    if (base.kline && base.kline.length && base.quote && base.quote.price > 0 && todayDate) {
+      const last = base.kline[base.kline.length - 1];
+      if (last.date === todayDate) {
+        last.close = base.quote.price;
+        last.high = Math.max(last.high, base.quote.high || base.quote.price);
+        last.low = Math.min(last.low, base.quote.low || base.quote.price);
+        last.volume = base.quote.volume_lots || last.volume;
+        last.turnover = base.quote.turnover_pct || last.turnover;
+        last.pct_chg = base.quote.pct_chg;
+      }
+      if (!existingBundle || !base.chip_cost || !base.chip_cost.histogram) {
+        base.chip_cost = computeChipJS(base.kline_full || base.kline, base.capital_flow.daily, base.quote.price);
+      } else {
+        base.chip_cost.current_price = round(base.quote.price, 2);
+        if (base.chip_cost.avg_cost > 0) {
+          base.chip_cost.vs_avg_cost_pct = round((base.quote.price / base.chip_cost.avg_cost - 1) * 100, 2);
+        }
+      }
+    }
+
+    const now = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    base.updated_at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} (实时)`;
+    base._live = true;
+    return base;
+  }
+
+  global.QuantLive = {
+    refreshStockLive,
+    toSecid,
+    toSymbol,
+  };
+})(window);
