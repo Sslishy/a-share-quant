@@ -51,6 +51,74 @@
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function renderInlineMd(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderMarkdown(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      if (!line) { i++; continue; }
+      if (line.startsWith('### ')) {
+        out.push(`<h4 class="md-h3">${renderInlineMd(line.slice(4))}</h4>`);
+        i++; continue;
+      }
+      if (line.startsWith('## ')) {
+        out.push(`<h3 class="md-h2">${renderInlineMd(line.slice(3))}</h3>`);
+        i++; continue;
+      }
+      if (line.startsWith('# ')) {
+        out.push(`<h2 class="md-h1">${renderInlineMd(line.slice(2))}</h2>`);
+        i++; continue;
+      }
+      if (line.startsWith('> ')) {
+        const bq = [];
+        while (i < lines.length && lines[i].trim().startsWith('> ')) {
+          bq.push(renderInlineMd(lines[i].trim().slice(2)));
+          i++;
+        }
+        out.push(`<blockquote class="md-quote">${bq.join('<br>')}</blockquote>`);
+        continue;
+      }
+      if (line.startsWith('- ')) {
+        const items = [];
+        while (i < lines.length && lines[i].trim().startsWith('- ')) {
+          items.push(`<li>${renderInlineMd(lines[i].trim().slice(2))}</li>`);
+          i++;
+        }
+        out.push(`<ul class="review-changes">${items.join('')}</ul>`);
+        continue;
+      }
+      if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+        const splitRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const headers = splitRow(line);
+        i += 2;
+        const bodyRows = [];
+        while (i < lines.length && lines[i].trim().startsWith('|')) {
+          bodyRows.push(splitRow(lines[i]));
+          i++;
+        }
+        out.push(`
+          <div class="table-wrap" style="margin:10px 0">
+            <table class="data-table">
+              <thead><tr>${headers.map((h) => `<th>${renderInlineMd(h)}</th>`).join('')}</tr></thead>
+              <tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${renderInlineMd(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>
+        `);
+        continue;
+      }
+      out.push(`<p class="md-p">${renderInlineMd(line)}</p>`);
+      i++;
+    }
+    return out.join('');
+  }
+
   function toast(msg) {
     const el = $('#toast');
     el.textContent = msg;
@@ -530,10 +598,10 @@
 
     // Horizon main-force cost table
     const horizonRows = [
-      { k: 'd5', label: '近 5 日主力成本' },
-      { k: 'd10', label: '近 10 日主力成本' },
-      { k: 'd20', label: '近 20 日主力成本' },
-      { k: 'd60', label: '近 60 日主力成本' },
+      { k: 'd5', label: '近 5 日' },
+      { k: 'd10', label: '近 10 日' },
+      { k: 'd20', label: '近 20 日' },
+      { k: 'd60', label: '近 60 日' },
     ].map(({ k, label }) => {
       const row = hz[k] || {};
       return `
@@ -644,8 +712,8 @@
           </div>
 
           <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>统计周期</th><th class="num">主力加权成本</th><th class="num">区间VWAP均价</th><th class="num">现价相对主力成本</th></tr></thead>
+            <table class="data-table compact-table">
+              <thead><tr><th>周期</th><th class="num">主力成本</th><th class="num">VWAP均价</th><th class="num">现价偏离</th></tr></thead>
               <tbody>${horizonRows}</tbody>
             </table>
           </div>
@@ -1077,8 +1145,8 @@
           <h3>🧬 早盘公式 v${esc(h.version)}（${esc(h.date)}）</h3>
           ${h.week ? `<span class="pill-tag pill-tail">${esc(h.week)}</span>` : ''}
         </div>
-        <p style="margin:0 0 6px;font-size:14px">${esc(h.reason || '')}</p>
-        ${h.changes && h.changes.length ? `<ul class="review-changes">${h.changes.map((c) => `<li>${esc(c.replace(/\*\*/g, ''))}</li>`).join('')}</ul>` : ''}
+        <p style="margin:0 0 6px;font-size:14px">${renderInlineMd(h.reason || '')}</p>
+        ${h.changes && h.changes.length ? `<ul class="review-changes">${h.changes.map((c) => `<li>${renderInlineMd(c)}</li>`).join('')}</ul>` : ''}
       </div>
     `).join('');
 
@@ -1086,7 +1154,7 @@
       <div class="card">
         <details open>
           <summary style="cursor:pointer;font-weight:700;font-size:15px">📑 周度复盘报告：${esc(rep.week)}</summary>
-          <pre class="md-box" style="margin-top:10px">${esc(rep.markdown)}</pre>
+          <div class="md-rendered" style="margin-top:10px">${renderMarkdown(rep.markdown)}</div>
         </details>
       </div>
     `).join('');

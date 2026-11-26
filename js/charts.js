@@ -82,11 +82,19 @@
     };
   }
 
+  function fmtVolAxis(lots) {
+    if (!Number.isFinite(lots)) return '-';
+    if (lots >= 10000) return (lots / 10000).toFixed(1) + '万';
+    return Math.round(lots) + '手';
+  }
+
   function drawBadge(ctx, text, x, y, bg, color = '#fff', alignRight = false) {
     ctx.save();
     ctx.font = '600 10px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
     const tw = ctx.measureText(text).width;
-    const padX = 5, bh = 15;
+    const padX = 5, bh = 16;
     const bx = alignRight ? x - tw - padX * 2 : x;
     const by = y - bh / 2;
     ctx.fillStyle = bg;
@@ -94,7 +102,6 @@
     ctx.roundRect ? ctx.roundRect(bx, by, tw + padX * 2, bh, 3) : ctx.rect(bx, by, tw + padX * 2, bh);
     ctx.fill();
     ctx.fillStyle = color;
-    ctx.textBaseline = 'middle';
     ctx.fillText(text, bx + padX, y + 0.5);
     ctx.restore();
   }
@@ -130,7 +137,7 @@
 
       const hasChip = showChip && chip && chip.histogram && chip.histogram.length > 0 && w >= 420;
       const chipW = hasChip ? Math.min(132, Math.floor(w * 0.23)) : 0;
-      const padL = 52;
+      const padL = 56;
       const padR = hasChip ? chipW + 14 : 16;
       const padT = 16;
       const padB = 22;
@@ -221,7 +228,7 @@
       });
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'right';
-      ctx.fillText(fmtVol(maxVol), padL - 6, volTop + 6);
+      ctx.fillText(fmtVolAxis(maxVol), padL - 6, volTop + 6);
 
       // Draw Candlesticks
       bars.forEach((b, i) => {
@@ -269,35 +276,42 @@
         });
       }
 
-      // Draw Main-Force Cost overlay lines
-      const drawRefLine = (val, color, label, dash = [5, 4]) => {
-        if (val == null || val < minP || val > maxP) return;
-        const y = Math.round(yOf(val)) + 0.5;
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash(dash);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + plotW, y);
-        ctx.stroke();
-        ctx.restore();
-        drawBadge(ctx, `${label} ${val.toFixed(2)}`, padL + plotW - 2, y, color, '#fff', true);
-      };
-
+      // Draw Main-Force Cost & Trade Plan overlay lines with badge anti-overlap
+      const refLines = [];
       if (showMainCost && chip) {
         const mc20 = chip.horizons && chip.horizons.d20 && chip.horizons.d20.main_cost;
-        if (mc20) drawRefLine(mc20, pal.gold, '20日主力成本', [6, 3]);
+        if (mc20) refLines.push({ val: mc20, color: pal.gold, label: '20日主力成本', dash: [6, 3] });
         if (chip.avg_cost && Math.abs(chip.avg_cost - (mc20 || 0)) / Math.max(chip.avg_cost, 1) > 0.008) {
-          drawRefLine(chip.avg_cost, pal.cyan, '筹码均价', [2, 3]);
+          refLines.push({ val: chip.avg_cost, color: pal.cyan, label: '筹码均价', dash: [2, 3] });
         }
       }
-
       if (showPlan && tradePlan) {
-        if (tradePlan.sell_price) drawRefLine(tradePlan.sell_price, pal.up, '止盈', [4, 3]);
-        if (tradePlan.buy_price) drawRefLine(tradePlan.buy_price, pal.brand, '买价', [4, 3]);
-        if (tradePlan.stop_loss_price) drawRefLine(tradePlan.stop_loss_price, pal.down, '止损', [4, 3]);
+        if (tradePlan.sell_price) refLines.push({ val: tradePlan.sell_price, color: pal.up, label: '止盈', dash: [4, 3] });
+        if (tradePlan.buy_price) refLines.push({ val: tradePlan.buy_price, color: pal.brand, label: '买价', dash: [4, 3] });
+        if (tradePlan.stop_loss_price) refLines.push({ val: tradePlan.stop_loss_price, color: pal.down, label: '止损', dash: [4, 3] });
       }
+      const visibleRefs = refLines
+        .filter((r) => r.val != null && r.val >= minP && r.val <= maxP)
+        .map((r) => ({ ...r, y: Math.round(yOf(r.val)) + 0.5, badgeY: Math.round(yOf(r.val)) + 0.5 }))
+        .sort((a, b) => a.y - b.y);
+      // Separate closely-spaced badges vertically so labels never collide
+      for (let i = 1; i < visibleRefs.length; i++) {
+        if (visibleRefs[i].badgeY - visibleRefs[i - 1].badgeY < 18) {
+          visibleRefs[i].badgeY = Math.min(priceBot - 9, visibleRefs[i - 1].badgeY + 18);
+        }
+      }
+      visibleRefs.forEach((r) => {
+        ctx.save();
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash(r.dash);
+        ctx.beginPath();
+        ctx.moveTo(padL, r.y);
+        ctx.lineTo(padL + plotW, r.y);
+        ctx.stroke();
+        ctx.restore();
+        drawBadge(ctx, `${r.label} ${r.val.toFixed(2)}`, padL + plotW - 3, r.badgeY, r.color, '#fff', true);
+      });
 
       // Draw X-axis dates
       ctx.fillStyle = pal.text;
@@ -399,7 +413,7 @@
         const rect = canvas.getBoundingClientRect();
         const hasChip = showChip && chip && chip.histogram && chip.histogram.length > 0 && rect.width >= 420;
         const chipW = hasChip ? Math.min(132, Math.floor(rect.width * 0.23)) : 0;
-        const padL = 52;
+        const padL = 56;
         const padR = hasChip ? chipW + 14 : 16;
         const plotW = Math.max(120, rect.width - padL - padR);
         if (mx < padL || mx > padL + plotW || !bars.length) return;
@@ -533,7 +547,7 @@
       ctx.fillStyle = pal.text;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
-      ctx.fillText(fmtVol(maxVol), padL - 6, volTop);
+      ctx.fillText(fmtVolAxis(maxVol), padL - 6, volTop);
 
       // Price area gradient
       ctx.save();

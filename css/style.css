@@ -673,10 +673,36 @@ input, select {
   font-size: 13px;
 }
 .data-table th, .data-table td {
-  padding: 8px 8px;
+  padding: 7px 6px;
   border-bottom: 1px solid var(--line-soft);
   text-align: left;
   white-space: nowrap;
+}
+.compact-table th, .compact-table td {
+  padding: 6px 5px;
+  font-size: 12.5px;
+}
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--card-alt);
+  border: 1px solid var(--line);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.md-rendered { font-size: 13.5px; line-height: 1.65; }
+.md-h1 { font-size: 17px; margin: 4px 0 8px; }
+.md-h2 { font-size: 15px; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.md-h3 { font-size: 14px; margin: 10px 0 4px; }
+.md-p { margin: 6px 0; }
+.md-quote {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--brand);
+  background: var(--card-alt);
+  border-radius: 0 8px 8px 0;
+  color: var(--muted);
+  font-size: 12.5px;
 }
 .data-table th {
   color: var(--muted);
