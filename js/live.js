@@ -126,6 +126,7 @@
       if (parts.length < 4) continue;
       const tRaw = parts[0];
       const hhmm = tRaw.length === 4 ? `${tRaw.slice(0, 2)}:${tRaw.slice(2, 4)}` : tRaw;
+      if (hhmm < '09:30' || hhmm > '15:00') continue;
       const price = num(parts[1]);
       if (price <= 0) continue;
       const cumVol = num(parts[2]); // cumulative lots (手)
@@ -222,12 +223,21 @@
     throw new Error('分时接口暂不可用');
   }
 
+  async function emRequest(url, params, timeoutMs = 5500) {
+    const qs = new URLSearchParams(params);
+    try {
+      return await fetchJsonCors(`${url}?${qs.toString()}`, timeoutMs);
+    } catch (_) {
+      return await jsonp(url, params, timeoutMs);
+    }
+  }
+
   async function fetchLiveQuoteAndFlow(code) {
     const secid = toSecid(code);
     const fields = 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197';
     for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
       try {
-        const payload = await jsonp(`https://${host}/api/qt/stock/get`, { secid, fields }, 6000);
+        const payload = await emRequest(`https://${host}/api/qt/stock/get`, { secid, fields }, 5500);
         const d = payload && payload.data;
         if (!d || !num(d.f43)) continue;
         const toWan = (k) => round(num(d[k]) / 10000, 2);
@@ -321,13 +331,13 @@
 
   async function fetchLiveDailyFlow(code, days = 20) {
     const secid = toSecid(code);
-    const payload = await jsonp('https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get', {
+    const payload = await emRequest('https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get', {
       secid,
       lmt: String(days),
       klt: '101',
       fields1: 'f1,f2,f3,f7',
       fields2: 'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63',
-    }, 6500);
+    }, 6000);
     const klines = (payload && payload.data && payload.data.klines) || [];
     return klines.map((line) => {
       const p = line.split(',');
@@ -594,7 +604,11 @@
     const refreshed = { quote: false, intraday: false, kline: false, intraFlow: false, dailyFlow: false };
 
     if (quoteRes.status === 'fulfilled' && quoteRes.value) {
+      const prevFlow = base.quote && base.quote.today_flow;
       base.quote = quoteRes.value;
+      if (!base.quote.today_flow && prevFlow) {
+        base.quote.today_flow = prevFlow;
+      }
       base.name = quoteRes.value.name || base.name;
       refreshed.quote = true;
     } else if (!existingBundle && intraRes.status !== 'fulfilled') {
