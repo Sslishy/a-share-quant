@@ -480,7 +480,14 @@
     if (!bundle || forceLive) {
       try {
         bundle = await window.QuantLive.refreshStockLive(cleanCode, bundle);
-        toast(`已实时刷新 ${bundle.name} (${cleanCode})`);
+        const rf = bundle._refreshed || {};
+        const pts = (bundle.intraday && bundle.intraday.points) || [];
+        const lastT = pts.length ? pts[pts.length - 1].time : '';
+        if (rf.intraday) {
+          toast(`已实时刷新 ${bundle.name}（分时至 ${lastT} · ${pts.length} 根）`);
+        } else {
+          toast(`已刷新 ${bundle.name} 实时行情，分时接口暂不可用`);
+        }
       } catch (err) {
         if (!bundle) {
           $('#stockDetailBox').innerHTML = `<div class="card"><p class="up">未能加载 ${esc(cleanCode)}：${esc(err.message)}</p></div>`;

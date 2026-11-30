@@ -1,4 +1,4 @@
-/* Browser-side live A-share JSONP fetcher (EastMoney) + client-side CYQ chip calculator */
+/* Browser-side live A-share fetcher (Tencent CORS/JSONP + EastMoney JSONP) + client-side CYQ chip calculator */
 (function (global) {
   'use strict';
 
@@ -17,10 +17,10 @@
     return 'bj' + c;
   }
 
-  function jsonp(url, params, timeoutMs = 8000) {
+  function jsonp(url, params, timeoutMs = 7000) {
     return new Promise((resolve, reject) => {
       const cbName = `__qcb_${Date.now()}_${cbSeq++}`;
-      const qs = new URLSearchParams(Object.assign({}, params, { cb: cbName }));
+      const qs = new URLSearchParams(Object.assign({}, params, { cb: cbName, _t: String(Date.now()) }));
       const script = document.createElement('script');
       let done = false;
 
@@ -51,6 +51,53 @@
     });
   }
 
+  function scriptVar(url, varName, timeoutMs = 7000) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('脚本接口超时'));
+      }, timeoutMs);
+
+      script.onload = () => {
+        const val = global[varName];
+        try { delete global[varName]; } catch (_) { global[varName] = undefined; }
+        cleanup();
+        if (val !== undefined) resolve(val);
+        else reject(new Error('脚本接口无数据'));
+      };
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('脚本接口加载失败'));
+      };
+      script.src = url;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchJsonCors(url, timeoutMs = 7000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const resp = await fetch(`${url}${sep}_t=${Date.now()}`, {
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store',
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   function num(v, fallback = 0) {
     const n = Number(v);
     return Number.isFinite(n) ? n : fallback;
@@ -61,100 +108,215 @@
     return Math.round(v * m) / m;
   }
 
-  async function fetchLiveQuoteAndFlow(code) {
-    const secid = toSecid(code);
-    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/get', {
-      secid,
-      fields: 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197',
-    });
-    const d = payload && payload.data;
-    if (!d || !num(d.f43)) throw new Error('未找到该股票实时行情');
-    const toWan = (k) => round(num(d[k]) / 10000, 2);
-    const superIn = toWan('f138'), superOut = toWan('f139'), superNet = toWan('f140');
-    const largeIn = toWan('f141'), largeOut = toWan('f142'), largeNet = toWan('f143');
-    const medIn = toWan('f144'), medOut = toWan('f145'), medNet = toWan('f146');
-    const smallIn = toWan('f147'), smallOut = toWan('f148'), smallNet = toWan('f149');
+  function parseTencentMinutePayload(payload, sym, sourceTag) {
+    const sdata = payload && payload.data && payload.data[sym];
+    if (!sdata) return null;
+    const qt = (sdata.qt && sdata.qt[sym]) || [];
+    const preClose = num(qt[4]);
+    const rawDate = String((sdata.data && sdata.data.date) || '');
+    const dateStr = rawDate.length === 8
+      ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+      : '';
+    const rows = (sdata.data && sdata.data.data) || [];
+    const points = [];
+    let prevVol = 0;
+    let prevAmt = 0;
+    for (const line of rows) {
+      const parts = String(line).trim().split(/\s+/);
+      if (parts.length < 4) continue;
+      const tRaw = parts[0];
+      const hhmm = tRaw.length === 4 ? `${tRaw.slice(0, 2)}:${tRaw.slice(2, 4)}` : tRaw;
+      const price = num(parts[1]);
+      if (price <= 0) continue;
+      const cumVol = num(parts[2]); // cumulative lots (手)
+      const cumAmt = num(parts[3]); // cumulative RMB
+      const volDelta = Math.max(0, cumVol - prevVol);
+      const amtDelta = Math.max(0, cumAmt - prevAmt);
+      const avgPx = cumVol > 0 ? cumAmt / (cumVol * 100) : price;
+      prevVol = cumVol;
+      prevAmt = cumAmt;
+      points.push({
+        time: hhmm,
+        price: round(price, 3),
+        avg: round(avgPx, 3),
+        volume: round(volDelta, 1),
+        amount: round(amtDelta, 1),
+      });
+    }
+    if (!points.length) return null;
     return {
-      code: String(d.f57 || code),
-      name: String(d.f58 || code),
-      price: round(num(d.f43) / 100, 3),
-      high: round(num(d.f44) / 100, 3),
-      low: round(num(d.f45) / 100, 3),
-      open: round(num(d.f46) / 100, 3),
-      pre_close: round(num(d.f60) / 100, 3),
-      volume_lots: round(num(d.f47), 1),
-      amount_wan: round(num(d.f48) / 10000, 2),
-      volume_ratio: round(num(d.f50) / 100, 2),
-      turnover_pct: round(num(d.f168) / 100, 2),
-      pct_chg: round(num(d.f170) / 100, 2),
-      total_cap_yi: round(num(d.f116) / 1e8, 2),
-      float_cap_yi: round(num(d.f117) / 1e8, 2),
-      pe_ttm: d.f162 !== '-' ? round(num(d.f162) / 100, 2) : -1,
-      pb: d.f167 !== '-' ? round(num(d.f167) / 100, 2) : -1,
-      today_flow: {
-        main: { inflow: round(superIn + largeIn, 2), outflow: round(superOut + largeOut, 2), net: toWan('f137'), ratio: round(num(d.f193) / 100, 2) },
-        super_large: { inflow: superIn, outflow: superOut, net: superNet, ratio: round(num(d.f194) / 100, 2) },
-        large: { inflow: largeIn, outflow: largeOut, net: largeNet, ratio: round(num(d.f195) / 100, 2) },
-        medium: { inflow: medIn, outflow: medOut, net: medNet, ratio: round(num(d.f196) / 100, 2) },
-        small: { inflow: smallIn, outflow: smallOut, net: smallNet, ratio: round(num(d.f197) / 100, 2) },
-      },
+      date: dateStr,
+      pre_close: round(preClose > 0 ? preClose : points[0].price, 3),
+      source: sourceTag,
+      points,
     };
   }
 
   async function fetchLiveIntraday(code) {
-    const secid = toSecid(code);
-    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/trends2/get', {
-      secid,
-      fields1: 'f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13',
-      fields2: 'f51,f52,f53,f54,f55,f56,f57,f58',
-      ndays: '1',
-    });
-    const d = payload && payload.data;
-    const trends = (d && d.trends) || [];
-    const points = [];
-    let dateStr = '';
-    for (const line of trends) {
-      const p = line.split(',');
-      if (p.length < 8) continue;
-      const parts = p[0].split(' ');
-      if (!dateStr && parts.length > 1) dateStr = parts[0];
-      const hhmm = parts[parts.length - 1];
-      if (hhmm < '09:30') continue;
-      const price = num(p[2]);
-      if (price <= 0) continue;
-      points.push({
-        time: hhmm,
-        price: round(price, 3),
-        avg: round(num(p[7], price), 3),
-        volume: round(num(p[5]), 1),
-        amount: round(num(p[6]), 1),
-      });
+    const sym = toSymbol(code);
+
+    // 1. Primary: Tencent proxy CORS JSON (fast, ACAO: *, immune to EastMoney 502)
+    const qqUrls = [
+      { url: `https://proxy.finance.qq.com/ifzqgtimg/appstock/app/minute/query?code=${sym}`, tag: 'live-tencent-proxy' },
+      { url: `https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${sym}`, tag: 'live-tencent-web' },
+    ];
+    for (const item of qqUrls) {
+      try {
+        const payload = await fetchJsonCors(item.url, 6500);
+        const parsed = parseTencentMinutePayload(payload, sym, item.tag);
+        if (parsed && parsed.points.length) return parsed;
+      } catch (_) {
+        // try next source
+      }
     }
-    return { date: dateStr, pre_close: round(num(d && d.preClose), 3), source: 'live-eastmoney', points };
+
+    // 2. Fallback: Tencent script-var loader (in case CORS fetch is blocked by proxy/extension)
+    try {
+      const vName = `__qq_min_${sym}_${cbSeq++}`;
+      const payload = await scriptVar(
+        `https://proxy.finance.qq.com/ifzqgtimg/appstock/app/minute/query?code=${sym}&_var=${vName}&_t=${Date.now()}`,
+        vName,
+        6500
+      );
+      const parsed = parseTencentMinutePayload(payload, sym, 'live-tencent-jsonp');
+      if (parsed && parsed.points.length) return parsed;
+    } catch (_) {}
+
+    // 3. Fallback: EastMoney trends2 JSONP
+    const secid = toSecid(code);
+    for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
+      try {
+        const payload = await jsonp(`https://${host}/api/qt/stock/trends2/get`, {
+          secid,
+          fields1: 'f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13',
+          fields2: 'f51,f52,f53,f54,f55,f56,f57,f58',
+          ndays: '1',
+        }, 5000);
+        const d = payload && payload.data;
+        const trends = (d && d.trends) || [];
+        const points = [];
+        let dateStr = '';
+        for (const line of trends) {
+          const p = line.split(',');
+          if (p.length < 8) continue;
+          const parts = p[0].split(' ');
+          if (!dateStr && parts.length > 1) dateStr = parts[0];
+          const hhmm = parts[parts.length - 1];
+          if (hhmm < '09:30') continue;
+          const price = num(p[2]);
+          if (price <= 0) continue;
+          points.push({
+            time: hhmm,
+            price: round(price, 3),
+            avg: round(num(p[7], price), 3),
+            volume: round(num(p[5]), 1),
+            amount: round(num(p[6]), 1),
+          });
+        }
+        if (points.length) {
+          return { date: dateStr, pre_close: round(num(d && d.preClose), 3), source: 'live-eastmoney', points };
+        }
+      } catch (_) {}
+    }
+
+    throw new Error('分时接口暂不可用');
+  }
+
+  async function fetchLiveQuoteAndFlow(code) {
+    const secid = toSecid(code);
+    const fields = 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197';
+    for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
+      try {
+        const payload = await jsonp(`https://${host}/api/qt/stock/get`, { secid, fields }, 6000);
+        const d = payload && payload.data;
+        if (!d || !num(d.f43)) continue;
+        const toWan = (k) => round(num(d[k]) / 10000, 2);
+        const superIn = toWan('f138'), superOut = toWan('f139'), superNet = toWan('f140');
+        const largeIn = toWan('f141'), largeOut = toWan('f142'), largeNet = toWan('f143');
+        const medIn = toWan('f144'), medOut = toWan('f145'), medNet = toWan('f146');
+        const smallIn = toWan('f147'), smallOut = toWan('f148'), smallNet = toWan('f149');
+        return {
+          code: String(d.f57 || code),
+          name: String(d.f58 || code),
+          price: round(num(d.f43) / 100, 3),
+          high: round(num(d.f44) / 100, 3),
+          low: round(num(d.f45) / 100, 3),
+          open: round(num(d.f46) / 100, 3),
+          pre_close: round(num(d.f60) / 100, 3),
+          volume_lots: round(num(d.f47), 1),
+          amount_wan: round(num(d.f48) / 10000, 2),
+          volume_ratio: round(num(d.f50) / 100, 2),
+          turnover_pct: round(num(d.f168) / 100, 2),
+          pct_chg: round(num(d.f170) / 100, 2),
+          total_cap_yi: round(num(d.f116) / 1e8, 2),
+          float_cap_yi: round(num(d.f117) / 1e8, 2),
+          pe_ttm: d.f162 !== '-' ? round(num(d.f162) / 100, 2) : -1,
+          pb: d.f167 !== '-' ? round(num(d.f167) / 100, 2) : -1,
+          today_flow: {
+            main: { inflow: round(superIn + largeIn, 2), outflow: round(superOut + largeOut, 2), net: toWan('f137'), ratio: round(num(d.f193) / 100, 2) },
+            super_large: { inflow: superIn, outflow: superOut, net: superNet, ratio: round(num(d.f194) / 100, 2) },
+            large: { inflow: largeIn, outflow: largeOut, net: largeNet, ratio: round(num(d.f195) / 100, 2) },
+            medium: { inflow: medIn, outflow: medOut, net: medNet, ratio: round(num(d.f196) / 100, 2) },
+            small: { inflow: smallIn, outflow: smallOut, net: smallNet, ratio: round(num(d.f197) / 100, 2) },
+          },
+        };
+      } catch (_) {}
+    }
+
+    // Fallback: Tencent qt.gtimg.cn script variable
+    const sym = toSymbol(code);
+    const raw = await scriptVar(`https://qt.gtimg.cn/q=${sym}&_t=${Date.now()}`, `v_${sym}`, 6000);
+    const parts = String(raw || '').split('~');
+    if (parts.length < 45 || !num(parts[3])) throw new Error('未找到该股票实时行情');
+    return {
+      code,
+      name: parts[1] || code,
+      price: round(num(parts[3]), 3),
+      pre_close: round(num(parts[4]), 3),
+      open: round(num(parts[5]), 3),
+      high: round(num(parts[33]), 3),
+      low: round(num(parts[34]), 3),
+      pct_chg: round(num(parts[32]), 2),
+      volume_lots: round(num(parts[36]), 1),
+      amount_wan: round(num(parts[37]), 2),
+      turnover_pct: round(num(parts[38]), 2),
+      pe_ttm: parts[39] ? round(num(parts[39]), 2) : -1,
+      float_cap_yi: round(num(parts[44]), 2),
+      total_cap_yi: round(num(parts[45]), 2),
+      volume_ratio: parts[49] ? round(num(parts[49]), 2) : 1,
+      today_flow: null,
+    };
   }
 
   async function fetchLiveIntradayFlow(code) {
     const secid = toSecid(code);
-    const payload = await jsonp('https://push2.eastmoney.com/api/qt/stock/fflow/kline/get', {
-      secid,
-      lmt: '0',
-      klt: '1',
-      fields1: 'f1,f2,f3,f7',
-      fields2: 'f51,f52,f53,f54,f55,f56',
-    });
-    const klines = (payload && payload.data && payload.data.klines) || [];
-    return klines.map((line) => {
-      const p = line.split(',');
-      const hhmm = p[0].includes(' ') ? p[0].split(' ').pop() : p[0];
-      return {
-        time: hhmm,
-        main_net: round(num(p[1]) / 10000, 2),
-        small_net: round(num(p[2]) / 10000, 2),
-        medium_net: round(num(p[3]) / 10000, 2),
-        large_net: round(num(p[4]) / 10000, 2),
-        super_net: round(num(p[5]) / 10000, 2),
-      };
-    });
+    for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
+      try {
+        const payload = await jsonp(`https://${host}/api/qt/stock/fflow/kline/get`, {
+          secid,
+          lmt: '0',
+          klt: '1',
+          fields1: 'f1,f2,f3,f7',
+          fields2: 'f51,f52,f53,f54,f55,f56',
+        }, 4500);
+        const klines = (payload && payload.data && payload.data.klines) || [];
+        if (klines.length) {
+          return klines.map((line) => {
+            const p = line.split(',');
+            const hhmm = p[0].includes(' ') ? p[0].split(' ').pop() : p[0];
+            return {
+              time: hhmm,
+              main_net: round(num(p[1]) / 10000, 2),
+              small_net: round(num(p[2]) / 10000, 2),
+              medium_net: round(num(p[3]) / 10000, 2),
+              large_net: round(num(p[4]) / 10000, 2),
+              super_net: round(num(p[5]) / 10000, 2),
+            };
+          });
+        }
+      } catch (_) {}
+    }
+    return [];
   }
 
   async function fetchLiveDailyFlow(code, days = 20) {
@@ -165,7 +327,7 @@
       klt: '101',
       fields1: 'f1,f2,f3,f7',
       fields2: 'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63',
-    });
+    }, 6500);
     const klines = (payload && payload.data && payload.data.klines) || [];
     return klines.map((line) => {
       const p = line.split(',');
@@ -187,7 +349,60 @@
     });
   }
 
+  function attachMAs(bars) {
+    const closes = bars.map((b) => b.close);
+    bars.forEach((b, i) => {
+      const prevC = i > 0 ? closes[i - 1] : b.open;
+      if (b.pct_chg == null || !Number.isFinite(b.pct_chg)) {
+        b.pct_chg = prevC > 0 ? round((b.close / prevC - 1) * 100, 2) : 0;
+      }
+      [5, 10, 20, 60].forEach((w) => {
+        if (i + 1 >= w) {
+          let s = 0;
+          for (let j = i + 1 - w; j <= i; j++) s += closes[j];
+          b['ma' + w] = round(s / w, 3);
+        } else {
+          b['ma' + w] = null;
+        }
+      });
+    });
+    return bars;
+  }
+
   async function fetchLiveKline(code, days = 120) {
+    const sym = toSymbol(code);
+    // 1. Primary: Tencent proxy newfqkline (CORS ACAO: *, includes exact turnover & amount_wan!)
+    try {
+      const payload = await fetchJsonCors(
+        `https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=${sym},day,,,${days},qfq`,
+        7000
+      );
+      const sdata = (payload && payload.data && payload.data[sym]) || {};
+      const rawRows = sdata.qfqday || sdata.day || [];
+      if (rawRows.length) {
+        const bars = rawRows.filter((r) => r.length >= 6).map((row) => {
+          const o = num(row[1]), c = num(row[2]), h = num(row[3]), l = num(row[4]);
+          const vol = num(row[5]);
+          const turnover = row.length > 7 ? num(row[7]) : 0;
+          let amtWan = row.length > 8 ? num(row[8]) : 0;
+          if (amtWan <= 0 && vol > 0 && c > 0) amtWan = round(vol * 100 * ((o + c + h + l) / 4) / 10000, 2);
+          return {
+            date: String(row[0]),
+            open: round(o, 3),
+            close: round(c, 3),
+            high: round(h, 3),
+            low: round(l, 3),
+            volume: round(vol, 2),
+            turnover: round(turnover, 3),
+            amount_wan: round(amtWan, 2),
+            pct_chg: null,
+          };
+        });
+        return attachMAs(bars);
+      }
+    } catch (_) {}
+
+    // 2. Fallback: EastMoney JSONP
     const secid = toSecid(code);
     const payload = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get', {
       secid,
@@ -197,7 +412,7 @@
       fqt: '1',
       lmt: String(days),
       end: '20500101',
-    });
+    }, 6000);
     const klines = (payload && payload.data && payload.data.klines) || [];
     const bars = klines.map((line) => {
       const p = line.split(',');
@@ -213,19 +428,7 @@
         turnover: round(num(p[10]), 3),
       };
     });
-    const closes = bars.map((b) => b.close);
-    bars.forEach((b, i) => {
-      [5, 10, 20, 60].forEach((w) => {
-        if (i + 1 >= w) {
-          let s = 0;
-          for (let j = i + 1 - w; j <= i; j++) s += closes[j];
-          b['ma' + w] = round(s / w, 3);
-        } else {
-          b['ma' + w] = null;
-        }
-      });
-    });
-    return bars;
+    return attachMAs(bars);
   }
 
   function computeChipJS(kline, flowDaily, curPrice, bins = 64) {
@@ -372,7 +575,7 @@
       fetchLiveIntraday(code),
       fetchLiveIntradayFlow(code),
       fetchLiveDailyFlow(code, 20),
-      existingBundle && existingBundle.kline && existingBundle.kline.length ? Promise.resolve(null) : fetchLiveKline(code, 120),
+      fetchLiveKline(code, 120),
     ]);
 
     const base = existingBundle ? JSON.parse(JSON.stringify(existingBundle)) : {
@@ -388,32 +591,39 @@
       chip_cost: {},
     };
 
+    const refreshed = { quote: false, intraday: false, kline: false, intraFlow: false, dailyFlow: false };
+
     if (quoteRes.status === 'fulfilled' && quoteRes.value) {
       base.quote = quoteRes.value;
       base.name = quoteRes.value.name || base.name;
-    } else if (!existingBundle) {
+      refreshed.quote = true;
+    } else if (!existingBundle && intraRes.status !== 'fulfilled') {
       throw quoteRes.reason || new Error('拉取实时行情失败');
     }
 
     if (intraRes.status === 'fulfilled' && intraRes.value && intraRes.value.points.length) {
       base.intraday = intraRes.value;
+      refreshed.intraday = true;
     }
     if (intraFlowRes.status === 'fulfilled' && intraFlowRes.value && intraFlowRes.value.length) {
       base.capital_flow = base.capital_flow || {};
       base.capital_flow.intraday = intraFlowRes.value;
+      refreshed.intraFlow = true;
     }
     if (dailyFlowRes.status === 'fulfilled' && dailyFlowRes.value && dailyFlowRes.value.length) {
       base.capital_flow = base.capital_flow || {};
       base.capital_flow.daily = dailyFlowRes.value;
+      refreshed.dailyFlow = true;
     }
     if (klineRes.status === 'fulfilled' && klineRes.value && klineRes.value.length) {
       base.kline_full = klineRes.value;
       base.kline = klineRes.value.slice(-90);
+      refreshed.kline = true;
     }
 
+    const todayDate = (base.intraday && base.intraday.date) || (base.kline && base.kline.length ? base.kline[base.kline.length - 1].date : '');
     // Merge today's live flow into daily list
     const tf = base.quote && base.quote.today_flow;
-    const todayDate = (base.intraday && base.intraday.date) || (base.kline && base.kline.length ? base.kline[base.kline.length - 1].date : '');
     if (tf && todayDate) {
       const dl = (base.capital_flow && base.capital_flow.daily) ? base.capital_flow.daily.slice() : [];
       const entry = {
@@ -440,10 +650,10 @@
       base.capital_flow.summary = summarizeFlow(base.capital_flow.daily);
     }
 
-    // Update last K-line bar with live quote if same date
-    if (base.kline && base.kline.length && base.quote && base.quote.price > 0 && todayDate) {
+    // Recompute latest K-line bar & CYQ chip/main-force cost
+    if (base.kline && base.kline.length && base.quote && base.quote.price > 0) {
       const last = base.kline[base.kline.length - 1];
-      if (last.date === todayDate) {
+      if (todayDate && last.date === todayDate) {
         last.close = base.quote.price;
         last.high = Math.max(last.high, base.quote.high || base.quote.price);
         last.low = Math.min(last.low, base.quote.low || base.quote.price);
@@ -451,20 +661,14 @@
         last.turnover = base.quote.turnover_pct || last.turnover;
         last.pct_chg = base.quote.pct_chg;
       }
-      if (!existingBundle || !base.chip_cost || !base.chip_cost.histogram) {
-        base.chip_cost = computeChipJS(base.kline_full || base.kline, base.capital_flow.daily, base.quote.price);
-      } else {
-        base.chip_cost.current_price = round(base.quote.price, 2);
-        if (base.chip_cost.avg_cost > 0) {
-          base.chip_cost.vs_avg_cost_pct = round((base.quote.price / base.chip_cost.avg_cost - 1) * 100, 2);
-        }
-      }
+      base.chip_cost = computeChipJS(base.kline_full || base.kline, (base.capital_flow && base.capital_flow.daily) || [], base.quote.price);
     }
 
     const now = new Date();
     const pad = (x) => String(x).padStart(2, '0');
     base.updated_at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} (实时)`;
     base._live = true;
+    base._refreshed = refreshed;
     return base;
   }
 
