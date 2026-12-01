@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
-<title>A股量化选股看板 · 日线 / 分时 / 资金流 / 主力成本</title>
-<link rel="stylesheet" href="css/style.css?v=20261130-3">
+<title>A股量化选股看板 · 早盘双模埋伏 / 尾盘蓄势 / 资金流 / 主力成本</title>
+<link rel="stylesheet" href="css/style.css?v=20261201-1">
 </head>
 <body>
 <header class="site-header">
@@ -45,6 +45,7 @@
         <div class="session-switch" id="sessionSwitch">
           <button type="button" data-session="all" class="on">全部</button>
           <button type="button" data-session="morning">早盘动量</button>
+          <button type="button" data-session="ambush">🎯 提前埋伏</button>
           <button type="button" data-session="tail">尾盘蓄势</button>
         </div>
       </div>
@@ -86,6 +87,12 @@
             <option value="morning">早盘动量</option>
             <option value="tail">尾盘蓄势</option>
           </select>
+          <select id="histSetup">
+            <option value="all">全部模式</option>
+            <option value="ambush">🎯 提前埋伏</option>
+            <option value="breakout">🚀 主升突破</option>
+            <option value="tail_coil">🌇 尾盘潜伏</option>
+          </select>
           <select id="histStatus">
             <option value="all">全部状态</option>
             <option value="TAKE_PROFIT">触发止盈</option>
@@ -99,13 +106,13 @@
           <thead>
             <tr>
               <th>选股日</th>
-              <th>策略</th>
+              <th>策略 / 模式</th>
               <th>股票</th>
               <th class="num">量化分</th>
               <th class="num">计划买价</th>
               <th class="num">止盈 / 止损</th>
               <th class="num">最新价</th>
-              <th class="num">今日主力净流入</th>
+              <th class="num">主力净额 (今日 / 近2日峰值)</th>
               <th class="num">20日主力成本</th>
               <th>模拟状态</th>
               <th class="num">模拟净收益</th>
@@ -163,6 +170,6 @@
 
 <script src="js/live.js?v=20261130-4"></script>
 <script src="js/charts.js?v=20261130-3"></script>
-<script src="js/app.js?v=20261130-3"></script>
+<script src="js/app.js?v=20261201-1"></script>
 </body>
 </html>

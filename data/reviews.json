@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 15:10:47",
+  "generated_at": "2026-12-01 09:36:10",
   "reviews": [
     {
       "generated_at": "2026-11-27 15:30:54",
@@ -66,6 +66,27 @@
     }
   ],
   "formula_history": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-01",
+      "week": "2026-W49",
+      "reason": "架构升级 v1.3.0：吸收「低位主力净额达标 + 牛熊情绪自适应买点」双模体系，新增【🎯提前埋伏】标的识别与标注",
+      "metrics": null,
+      "changes": [
+        "主力资金升级 (`volume_surge`): 接入实时主动买盘与近2日主力最大净额（达标线 4500万 / 早盘折算 800万），修正高量比(>12)误杀真抢筹龙头的缺陷，并对放量净流出派发股降权",
+        "双甜点形态与提前埋伏标注 (`breakout_position` & `trend_alignment`): 新增「20日回调挖坑首阳拐点 + 主力试盘底仓」通道，自动识别并标注 `🎯 提前埋伏` 与 `🚀 主升突破` 两类标的",
+        "牛熊情绪自适应买点 (`regime`): 基于全市场红盘率、涨跌停强弱比与指数涨幅实时判定市场温度，强势进攻期自动提前买点（`buy_pullback_atr=0.02` 防踏空），弱势防御期拉大回踩买区（`buy_pullback_atr=0.28` 防追高）",
+        "基本面排雷加固 (`volatility_quality`): 增加亏损微盘/准ST风险折价，降低突发ST黑天鹅敞口"
+      ],
+      "factor_weights": {
+        "opening_momentum": 0.215,
+        "volume_surge": 0.21,
+        "trend_alignment": 0.175,
+        "breakout_position": 0.17,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1
+      }
+    },
     {
       "version": "1.2.0",
       "date": "2026-11-27",
@@ -176,9 +197,9 @@
     }
   ],
   "current_morning_formula": {
-    "version": "1.2.0",
-    "updated_at": "2026-11-27",
-    "description": "A股早盘多因子动量量化选股公式 v1.0.0（沪深主板短线动量量价策略）",
+    "version": "1.3.0",
+    "updated_at": "2026-12-01",
+    "description": "A股早盘双模动量与主力潜伏量化选股公式 v1.3.0（融合近2日主力净额达标、20日挖坑低位提前埋伏与牛熊情绪自适应买点）",
     "universe": {
       "allowed_boards": [
         "main"
@@ -191,31 +212,50 @@
       "min_amount_wan": 1500.0,
       "min_turnover_pct": 0.2,
       "max_turnover_pct": 12.0,
-      "min_open_gap_pct": 0.3,
+      "min_open_gap_pct": -0.4,
       "max_open_gap_pct": 5.2,
       "min_pct_chg": 0.5,
       "max_pct_chg": 6.8,
-      "min_intraday_vs_open_pct": -0.8,
-      "top_k_candidates_for_kline": 50,
+      "min_intraday_vs_open_pct": -0.6,
+      "top_k_candidates_for_kline": 60,
       "pick_count": 3
     },
+    "ambush": {
+      "enabled": true,
+      "max_pos_20d_for_ambush": 0.62,
+      "max_pos_20d_for_trial_base": 0.72,
+      "max_pct_chg_for_ambush": 4.6,
+      "main_flow_target_wan": 4500.0,
+      "morning_flow_target_wan": 800.0,
+      "min_active_buy_ratio": 0.55
+    },
+    "regime": {
+      "bull_score_min": 65.0,
+      "bear_score_max": 42.0,
+      "bull_buy_pullback_atr": 0.02,
+      "neutral_buy_pullback_atr": 0.15,
+      "ambush_buy_pullback_atr": 0.08,
+      "bear_buy_pullback_atr": 0.28,
+      "bull_max_pct_chg": 7.5,
+      "bear_max_open_gap_pct": 3.8
+    },
     "factor_weights": {
-      "opening_momentum": 0.2287,
-      "volume_surge": 0.1931,
-      "trend_alignment": 0.1902,
-      "breakout_position": 0.1569,
-      "rsi_health": 0.1302,
-      "volatility_quality": 0.1009
+      "opening_momentum": 0.215,
+      "volume_surge": 0.21,
+      "trend_alignment": 0.175,
+      "breakout_position": 0.17,
+      "rsi_health": 0.13,
+      "volatility_quality": 0.1
     },
     "factor_params": {
-      "ideal_open_gap_min": 0.8,
+      "ideal_open_gap_min": 0.5,
       "ideal_open_gap_max": 3.5,
       "ideal_volume_ratio_min": 1.8,
-      "ideal_volume_ratio_max": 6.0,
-      "ideal_rsi_min": 52.0,
+      "ideal_volume_ratio_max": 8.5,
+      "ideal_rsi_min": 48.0,
       "ideal_rsi_max": 72.0,
-      "ideal_atr_pct_min": 2.0,
-      "ideal_atr_pct_max": 4.8
+      "ideal_atr_pct_min": 2.2,
+      "ideal_atr_pct_max": 5.5
     },
     "pricing": {
       "buy_pullback_atr": 0.15,

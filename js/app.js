@@ -25,11 +25,11 @@
 
   const FACTOR_LABELS = {
     opening_momentum: '开盘动能',
-    volume_surge: '量比资金',
-    trend_alignment: '均线趋势',
-    breakout_position: '箱体突破',
+    volume_surge: '量价主力',
+    trend_alignment: '均线拐点',
+    breakout_position: '突破/埋伏',
     rsi_health: 'RSI健康',
-    volatility_quality: '波动估值',
+    volatility_quality: '波动排雷',
     box_breakout_coil: '箱体蓄势',
     elasticity_atr_cap: '股性弹性',
     tail_coil_strength: '尾盘承接',
@@ -263,12 +263,33 @@
     renderDayContent();
   }
 
+  function setupBadgeHtml(p, session) {
+    if (session === 'tail' || p.setup_type === 'tail_coil') {
+      return `<span class="pill-tag pill-tail">🌇 尾盘潜伏</span>`;
+    }
+    if (p.is_ambush || p.setup_type === 'ambush') {
+      return `<span class="pill-tag pill-ambush">${esc(p.setup_tag || '🎯 提前埋伏')}</span>`;
+    }
+    return `<span class="pill-tag pill-breakout">${esc(p.setup_tag || '🚀 主升突破')}</span>`;
+  }
+
+  function regimeBadgeHtml(reg) {
+    if (!reg || !reg.code) return '';
+    const cls = reg.code === 'BULL_ATTACK'
+      ? 'pill-regime-bull'
+      : (reg.code === 'BEAR_DEFENSE' ? 'pill-regime-bear' : 'pill-regime-neutral');
+    const icon = reg.code === 'BULL_ATTACK' ? '🔥' : (reg.code === 'BEAR_DEFENSE' ? '🛡️' : '⚖️');
+    const extra = reg.up_ratio_pct != null ? ` · 红盘 ${Number(reg.up_ratio_pct).toFixed(0)}%` : '';
+    return `<span class="pill-tag ${cls}">${icon} ${esc(reg.label || reg.code)}${extra}</span>`;
+  }
+
   function renderPickCard(p, rank, session) {
     const tp = p.trade_plan || {};
     const brief = p.market_brief || {};
     const sim = p.sim || {};
     const livePx = brief.price || p.live_price;
     const liveChg = brief.pct_chg != null ? brief.pct_chg : p.pct_chg;
+    const isAmbush = Boolean(p.is_ambush || p.setup_type === 'ambush');
 
     // Ruler math: map SL -> TP onto [5%, 95%]
     const sl = tp.stop_loss_price || (tp.buy_price * 0.94);
@@ -293,16 +314,29 @@
       ? `<div class="hint" style="margin:0">次日锁盈参考：<b>${fmtNum(tp.partial_sell_price)}</b> (${fmtPct(tp.partial_tp_pct)}) · 最长 ${tp.max_hold_days || 3} 日</div>`
       : '';
 
+    const reasons = Array.isArray(p.ambush_reasons) ? p.ambush_reasons : [];
+    const execMode = tp.execution_mode_cn ? ` · <b>${esc(tp.execution_mode_cn)}</b>` : '';
+    const ambushCallout = (reasons.length || tp.execution_mode_cn)
+      ? `<div class="ambush-callout ${isAmbush ? 'ambush-highlight' : ''}">${isAmbush ? '🎯 <b>提前埋伏逻辑：</b>' : '🚀 <b>动量逻辑：</b>'}${esc(reasons.join('；'))}${execMode}</div>`
+      : '';
+
     const mc20 = brief.main_cost_20d;
     const vsMc = brief.vs_main_cost_20d_pct;
+    const todayMainNet = brief.main_net_today_wan != null ? brief.main_net_today_wan : p.today_main_net_wan;
+    const peak2d = p.recent_2d_max_net_wan != null ? p.recent_2d_max_net_wan : brief.recent_2d_max_net_wan;
+    const flowStatus = p.flow_status || '';
+    const flowOkBadge = (flowStatus.includes('达标'))
+      ? ` <span class="pill-tag pill-flow-ok" style="padding:1px 5px;font-size:10px">${esc(flowStatus)}</span>`
+      : '';
 
     return `
-      <article class="pick-card">
+      <article class="pick-card ${isAmbush ? 'is-ambush' : ''}">
         <div class="pick-top">
           <div class="pick-title">
             <span class="pick-rank">#${rank}</span>
             <span class="pick-name">${esc(p.name)}</span>
             <span class="pick-code">${esc(p.code)}</span>
+            ${setupBadgeHtml(p, session)}
             <span class="pill-tag ${session === 'morning' ? 'pill-morning' : 'pill-tail'}">${session === 'morning' ? '早盘' : '尾盘'} v${esc(p.formula_version || '1.0')}</span>
           </div>
           <div class="score-ring">
@@ -310,6 +344,8 @@
             <div class="score-lbl">量化总分</div>
           </div>
         </div>
+
+        ${ambushCallout}
 
         <div class="price-hero">
           <div>
@@ -342,7 +378,7 @@
           <div class="plan-cell">
             <span class="k">盈亏比</span>
             <span class="v num">${fmtNum(tp.risk_reward_ratio, 2)}:1</span>
-            <span class="s">ATR ${fmtNum((p.indicators || {}).atr14_pct, 1)}%</span>
+            <span class="s">20日位 ${p.indicators && p.indicators.pos_20d != null ? (p.indicators.pos_20d * 100).toFixed(0) + '%' : '-'}</span>
           </div>
         </div>
 
@@ -362,7 +398,11 @@
         <div class="mini-metrics">
           <div class="mini-box">
             <span class="k">今日主力净流入</span>
-            <span class="v num ${clsSign(brief.main_net_today_wan)}">${fmtWan(brief.main_net_today_wan)}</span>
+            <span class="v num ${clsSign(todayMainNet)}">${fmtWan(todayMainNet)}</span>
+          </div>
+          <div class="mini-box">
+            <span class="k">近2日最大净额</span>
+            <span class="v num ${clsSign(peak2d)}">${fmtWan(peak2d)}${flowOkBadge}</span>
           </div>
           <div class="mini-box">
             <span class="k">20日主力成本</span>
@@ -389,37 +429,58 @@
     if (!day) return;
     const sf = STATE.sessionFilter;
     const mList = day.morning || [];
+    const ambushList = mList.filter((p) => p.is_ambush || p.setup_type === 'ambush');
     const tList = day.tail || [];
+    const regHtml = day.morning_regime ? `<span>🌡 早盘节奏：${regimeBadgeHtml(day.morning_regime)}</span>` : '';
 
     $('#dayMetaStrip').innerHTML = `
       <span>📅 选股交易日：<b>${esc(day.date)}</b></span>
-      <span>🌅 早盘动量：<b>${mList.length}</b> 只</span>
+      <span>🌅 早盘精选：<b>${mList.length}</b> 只（🎯提前埋伏 <b>${ambushList.length}</b> 只）</span>
       <span>🌇 尾盘蓄势：<b>${tList.length}</b> 只</span>
+      ${regHtml}
       <span>🕒 数据同步：<b>${esc(day.updated_at || (STATE.index && STATE.index.generated_at) || '-')}</b></span>
     `;
 
     let html = '';
-    if ((sf === 'all' || sf === 'morning') && mList.length) {
-      html += `
-        <div class="section-header">
-          <h2>🌅 早盘动量主升精选</h2>
-          <span class="pill-tag pill-morning">09:33 开盘量化 · Top ${mList.length}</span>
-        </div>
-        <div class="picks-grid">
-          ${mList.map((p, i) => renderPickCard(p, i + 1, 'morning')).join('')}
-        </div>
-      `;
-    }
-    if ((sf === 'all' || sf === 'tail') && tList.length) {
-      html += `
-        <div class="section-header">
-          <h2>🌇 尾盘多头蓄势精选</h2>
-          <span class="pill-tag pill-tail">14:30 尾盘潜伏 · Top ${tList.length}</span>
-        </div>
-        <div class="picks-grid">
-          ${tList.map((p, i) => renderPickCard(p, i + 1, 'tail')).join('')}
-        </div>
-      `;
+    if (sf === 'ambush') {
+      if (ambushList.length) {
+        html += `
+          <div class="section-header">
+            <h2>🎯 提前埋伏精选（20日低位拐点 / 主力试盘底仓）</h2>
+            <span class="pill-tag pill-ambush">提前埋伏 · ${ambushList.length} 只</span>
+          </div>
+          <div class="picks-grid">
+            ${ambushList.map((p, i) => renderPickCard(p, i + 1, 'morning')).join('')}
+          </div>
+        `;
+      } else {
+        html = `<div class="card"><p class="muted">该交易日早盘 Top 精选均为「🚀主升突破」模式，暂无「🎯提前埋伏」标的（可切换至「全部」或「尾盘蓄势」查看）。</p></div>`;
+      }
+    } else {
+      if ((sf === 'all' || sf === 'morning') && mList.length) {
+        html += `
+          <div class="section-header">
+            <h2>🌅 早盘双模精选（主升突破 + 提前埋伏）</h2>
+            <span class="pill-tag pill-morning">09:33 开盘量化 · Top ${mList.length}</span>
+            ${ambushList.length ? `<span class="pill-tag pill-ambush">含 🎯提前埋伏 ${ambushList.length} 只</span>` : ''}
+            ${day.morning_regime ? regimeBadgeHtml(day.morning_regime) : ''}
+          </div>
+          <div class="picks-grid">
+            ${mList.map((p, i) => renderPickCard(p, i + 1, 'morning')).join('')}
+          </div>
+        `;
+      }
+      if ((sf === 'all' || sf === 'tail') && tList.length) {
+        html += `
+          <div class="section-header">
+            <h2>🌇 尾盘多头蓄势精选</h2>
+            <span class="pill-tag pill-tail">14:30 尾盘潜伏 · Top ${tList.length}</span>
+          </div>
+          <div class="picks-grid">
+            ${tList.map((p, i) => renderPickCard(p, i + 1, 'tail')).join('')}
+          </div>
+        `;
+      }
     }
     if (!html) {
       html = `<div class="card"><p class="muted">该日期在当前筛选条件下暂无选股记录。</p></div>`;
@@ -533,7 +594,10 @@
         return `
           <tr>
             <td class="num">${esc(h.date)}</td>
-            <td><span class="pill-tag ${h.session === 'morning' ? 'pill-morning' : 'pill-tail'}">${h.session === 'morning' ? '早盘' : '尾盘'} v${esc(h.formula_version || '1.0')}</span></td>
+            <td>
+              <span class="pill-tag ${h.session === 'morning' ? 'pill-morning' : 'pill-tail'}">${h.session === 'morning' ? '早盘' : '尾盘'} v${esc(h.formula_version || '1.0')}</span>
+              ${setupBadgeHtml(h, h.session)}
+            </td>
             <td class="num"><b>${fmtNum(h.total_score, 1)}</b></td>
             <td class="num">${fmtNum(tp.buy_price)} (${fmtNum(tp.buy_low)}~${fmtNum(tp.buy_high)})</td>
             <td class="num up">${fmtNum(tp.sell_price)} (${fmtPct(tp.take_profit_pct)})</td>
@@ -958,13 +1022,14 @@
     if (!idx) return;
     const stAll = (idx.stats && idx.stats.all) || {};
     const stM = (idx.stats && idx.stats.morning) || {};
+    const stA = (idx.stats && idx.stats.ambush) || {};
     const stT = (idx.stats && idx.stats.tail) || {};
 
     $('#historyKpis').innerHTML = `
       <div class="kpi-card">
         <div class="k">累计选股（早盘 / 尾盘）</div>
         <div class="v num">${stAll.total || 0}</div>
-        <div class="s">早盘 ${stM.total || 0} 只 · 尾盘 ${stT.total || 0} 只</div>
+        <div class="s">早盘 ${stM.total || 0} 只（🎯埋伏 ${stA.total || 0}）· 尾盘 ${stT.total || 0} 只</div>
       </div>
       <div class="kpi-card">
         <div class="k">模拟总胜率（含千1.5成本）</div>
@@ -975,6 +1040,11 @@
         <div class="k">单笔平均净收益率</div>
         <div class="v num ${clsSign(stAll.avg_ret_pct)}">${fmtPct(stAll.avg_ret_pct)}</div>
         <div class="s">早盘 ${fmtPct(stM.avg_ret_pct)} · 尾盘 ${fmtPct(stT.avg_ret_pct)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="k">🎯 提前埋伏专项表现</div>
+        <div class="v num ${clsSign(stA.avg_ret_pct)}" style="color:var(--purple)">${stA.total ? fmtNum(stA.win_rate_pct, 1) + '%' : '-'}</div>
+        <div class="s">样本 ${stA.total || 0} 只 · 均收益 <b class="${clsSign(stA.avg_ret_pct)}">${fmtPct(stA.avg_ret_pct)}</b></div>
       </div>
       <div class="kpi-card">
         <div class="k">止盈 / 止损 / 持仓中</div>
@@ -991,30 +1061,42 @@
     if (!idx) return;
     const kw = ($('#histSearch').value || '').trim().toLowerCase();
     const sess = $('#histSession').value;
+    const setupSel = $('#histSetup') ? $('#histSetup').value : 'all';
     const status = $('#histStatus').value;
 
     const rows = (idx.history || []).filter((r) => {
       if (sess !== 'all' && r.session !== sess) return false;
+      if (setupSel !== 'all') {
+        if (setupSel === 'ambush' && !(r.is_ambush || r.setup_type === 'ambush')) return false;
+        if (setupSel === 'breakout' && r.setup_type !== 'breakout') return false;
+        if (setupSel === 'tail_coil' && r.setup_type !== 'tail_coil' && r.session !== 'tail') return false;
+      }
       if (status !== 'all') {
         const s = (r.sim && r.sim.status) || '';
         if (status === 'HOLDING' ? !s.startsWith('HOLDING') : s !== status) return false;
       }
-      if (kw && !`${r.code} ${r.name} ${r.date}`.toLowerCase().includes(kw)) return false;
+      if (kw && !`${r.code} ${r.name} ${r.date} ${r.setup_tag || ''}`.toLowerCase().includes(kw)) return false;
       return true;
     });
 
     $('#historyTbody').innerHTML = rows.map((r) => {
       const sim = r.sim || {};
+      const okTag = (r.flow_status && r.flow_status.includes('达标'))
+        ? ` <span class="pill-tag pill-flow-ok" style="padding:1px 4px;font-size:10px">达标</span>`
+        : '';
       return `
         <tr>
           <td class="num"><a href="#/day/${esc(r.date)}" class="link-stock" style="font-weight:500">${esc(r.date)}</a></td>
-          <td><span class="pill-tag ${r.session === 'morning' ? 'pill-morning' : 'pill-tail'}">${r.session === 'morning' ? '早盘' : '尾盘'}</span></td>
+          <td>
+            <span class="pill-tag ${r.session === 'morning' ? 'pill-morning' : 'pill-tail'}">${r.session === 'morning' ? '早盘' : '尾盘'}</span>
+            ${setupBadgeHtml(r, r.session)}
+          </td>
           <td><a href="#/stock/${esc(r.code)}" class="link-stock">${esc(r.name)}</a> <span class="muted num">${esc(r.code)}</span></td>
           <td class="num"><b>${fmtNum(r.total_score, 1)}</b></td>
           <td class="num">${fmtNum(r.buy_price)}</td>
           <td class="num"><span class="up">${fmtNum(r.sell_price)}</span> / <span class="down">${fmtNum(r.stop_loss_price)}</span></td>
           <td class="num ${clsSign(r.live_pct_chg)}"><b>${fmtNum(r.live_price)}</b> <small>(${fmtPct(r.live_pct_chg)})</small></td>
-          <td class="num ${clsSign(r.main_net_today_wan)}">${fmtWan(r.main_net_today_wan)}</td>
+          <td class="num"><span class="${clsSign(r.main_net_today_wan)}">${fmtWan(r.main_net_today_wan)}</span> / <b class="${clsSign(r.recent_2d_max_net_wan)}">${fmtWan(r.recent_2d_max_net_wan)}</b>${okTag}</td>
           <td class="num gold">${r.main_cost_20d ? fmtNum(r.main_cost_20d) : '-'}</td>
           <td>${statusPill(sim)}</td>
           <td class="num ${clsSign(sim.net_ret_pct)}"><b>${fmtPct(sim.net_ret_pct)}</b></td>
@@ -1254,9 +1336,11 @@
     });
 
     // History filters
-    ['#histSearch', '#histSession', '#histStatus'].forEach((sel) => {
-      $(sel).addEventListener('input', filterAndRenderHistoryTable);
-      $(sel).addEventListener('change', filterAndRenderHistoryTable);
+    ['#histSearch', '#histSession', '#histSetup', '#histStatus'].forEach((sel) => {
+      const el = $(sel);
+      if (!el) return;
+      el.addEventListener('input', filterAndRenderHistoryTable);
+      el.addEventListener('change', filterAndRenderHistoryTable);
     });
 
     // Local portfolio form

@@ -362,6 +362,24 @@ input, select {
 }
 .pill-morning { background: var(--up-soft); color: var(--up); }
 .pill-tail { background: var(--brand-soft); color: var(--brand); }
+.pill-ambush {
+  background: color-mix(in srgb, var(--purple) 14%, transparent);
+  color: var(--purple);
+  border: 1px solid color-mix(in srgb, var(--purple) 34%, transparent);
+}
+.pill-breakout {
+  background: var(--up-soft);
+  color: var(--up);
+  border: 1px solid color-mix(in srgb, var(--up) 25%, transparent);
+}
+.pill-flow-ok {
+  background: var(--down-soft);
+  color: var(--down);
+  border: 1px solid color-mix(in srgb, var(--down) 28%, transparent);
+}
+.pill-regime-bull { background: var(--up-soft); color: var(--up); border: 1px solid color-mix(in srgb, var(--up) 30%, transparent); }
+.pill-regime-neutral { background: var(--brand-soft); color: var(--brand); border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
+.pill-regime-bear { background: var(--gold-soft); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent); }
 .pill-tp { background: var(--up-soft); color: var(--up); }
 .pill-sl { background: var(--down-soft); color: var(--down); }
 .pill-hold { background: var(--gold-soft); color: var(--gold); }
@@ -389,6 +407,28 @@ input, select {
   border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
   transform: translateY(-1px);
 }
+.pick-card.is-ambush {
+  border-color: color-mix(in srgb, var(--purple) 45%, var(--line));
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--purple) 10%, transparent);
+}
+.pick-card.is-ambush:hover {
+  border-color: var(--purple);
+}
+.ambush-callout {
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--card-alt);
+  border-left: 3px solid var(--brand);
+  color: var(--muted);
+}
+.ambush-callout.ambush-highlight {
+  background: color-mix(in srgb, var(--purple) 8%, var(--card-alt));
+  border-left-color: var(--purple);
+  color: var(--text);
+}
+.ambush-callout b { color: var(--text); }
 .pick-top {
   display: flex;
   align-items: flex-start;
@@ -485,7 +525,7 @@ input, select {
 /* Flow & Cost Mini Strip inside Card */
 .mini-metrics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   font-size: 12px;
 }
