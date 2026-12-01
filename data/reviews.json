@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01 09:36:10",
+  "generated_at": "2026-12-01 09:57:18",
   "reviews": [
     {
       "generated_at": "2026-11-27 15:30:54",
@@ -63,6 +63,453 @@
         "因子权重 **箱体突破** (`breakout_position`): `0.150` → `0.153` (上调 0.003，相关性 r=+0.18)",
         "开盘高开上限 `max_open_gap_pct`: `5.5%` → `5.2%`（亏损股平均高开 3.54% 显著高于盈利股 1.59%，抑制早盘追高）"
       ]
+    }
+  ],
+  "formula_versions": [
+    {
+      "version": "1.0.0",
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-20",
+      "engine_mode": "classic",
+      "status": "active",
+      "label": "初代多因子基准版",
+      "description": "初始早盘六因子动量突破基准模型（高开上限 5.5%，纯量比换手打分，固定 0.15×ATR 回踩挂单）",
+      "strengths": [
+        "顺势突破捕捉能力直接，规则简洁透明",
+        "严格要求 2:1 以上盈亏比与 ATR14 动态止损"
+      ],
+      "known_flaws": [
+        "早盘高开容忍度偏宽（5.5%），震荡市易追高回落",
+        "量比不分多空方向，且量比>12时误打0分"
+      ],
+      "eliminated_flaws": [],
+      "arena_stats": {
+        "weeks_evaluated": 1,
+        "total_filled": 12,
+        "consecutive_lag_weeks": 0,
+        "last_week": "2026-W48",
+        "last_win_rate_pct": 75.0,
+        "last_avg_ret_pct": 2.58
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 1500.0,
+        "min_turnover_pct": 0.2,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": 0.3,
+        "max_open_gap_pct": 5.5,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.8,
+        "top_k_candidates_for_kline": 50,
+        "pick_count": 3
+      },
+      "factor_weights": {
+        "opening_momentum": 0.22,
+        "volume_surge": 0.2,
+        "trend_alignment": 0.2,
+        "breakout_position": 0.15,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.8,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.8,
+        "ideal_volume_ratio_max": 6.0,
+        "ideal_rsi_min": 52.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.0,
+        "ideal_atr_pct_max": 4.8
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.25,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.065,
+        "take_profit_atr": 2.6,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      }
+    },
+    {
+      "version": "1.1.0",
+      "created_at": "2026-11-26",
+      "updated_at": "2026-11-26",
+      "engine_mode": "classic",
+      "status": "active",
+      "label": "防追高首轮迭代版",
+      "description": "基于 W48 周中归因收紧高开上限至 5.2%，上调开盘动能与箱体突破权重，下调均线发散权重",
+      "strengths": [
+        "收紧 max_open_gap_pct 至 5.2% 抑制早盘盲目追高",
+        "初步降低均线高位钝化权重"
+      ],
+      "known_flaws": [
+        "仍仅识别 20 日高位突破（pos_20d>=78%），漏选底部拐点票",
+        "未接入真实主力净流入方向"
+      ],
+      "eliminated_flaws": [
+        "淘汰 v1.0.0 过宽的 5.5% 高开追涨阈值"
+      ],
+      "arena_stats": {
+        "weeks_evaluated": 1,
+        "total_filled": 3,
+        "consecutive_lag_weeks": 0,
+        "last_week": "2026-W48",
+        "last_win_rate_pct": 100.0,
+        "last_avg_ret_pct": 5.23
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 1500.0,
+        "min_turnover_pct": 0.2,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": 0.3,
+        "max_open_gap_pct": 5.2,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.8,
+        "top_k_candidates_for_kline": 50,
+        "pick_count": 3
+      },
+      "factor_weights": {
+        "opening_momentum": 0.2289,
+        "volume_surge": 0.1943,
+        "trend_alignment": 0.1944,
+        "breakout_position": 0.1531,
+        "rsi_health": 0.1285,
+        "volatility_quality": 0.1008
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.8,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.8,
+        "ideal_volume_ratio_max": 6.0,
+        "ideal_rsi_min": 52.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.0,
+        "ideal_atr_pct_max": 4.8
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.25,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.065,
+        "take_profit_atr": 2.6,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      }
+    },
+    {
+      "version": "1.2.0",
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "engine_mode": "classic",
+      "status": "active",
+      "label": "箱体突破强化版",
+      "description": "基于 W48 完整 15 笔高胜率样本迭代：进一步下调高位均线发散权重（0.1902），强化 20 日箱体突破权重（0.1569）",
+      "strengths": [
+        "专注 20 日箱体上沿强势突破标的，趋势主升期爆发力强",
+        "经过 W48 完整周度 86.7% 胜率样本验证"
+      ],
+      "known_flaws": [
+        "固定要求开盘跳空 >= +0.3%，漏选微幅平/低开后主力直线抢筹股",
+        "固定 0.15×ATR 挂单，未区分牛熊市场环境"
+      ],
+      "eliminated_flaws": [
+        "进一步削弱均线过度多头发散（r=-0.39）追高倾向"
+      ],
+      "arena_stats": {
+        "weeks_evaluated": 1,
+        "total_filled": 15,
+        "consecutive_lag_weeks": 0,
+        "last_week": "2026-W48",
+        "last_win_rate_pct": 86.7,
+        "last_avg_ret_pct": 9.51
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 1500.0,
+        "min_turnover_pct": 0.2,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": 0.3,
+        "max_open_gap_pct": 5.2,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.8,
+        "top_k_candidates_for_kline": 50,
+        "pick_count": 3
+      },
+      "factor_weights": {
+        "opening_momentum": 0.2287,
+        "volume_surge": 0.1931,
+        "trend_alignment": 0.1902,
+        "breakout_position": 0.1569,
+        "rsi_health": 0.1302,
+        "volatility_quality": 0.1009
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.8,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.8,
+        "ideal_volume_ratio_max": 6.0,
+        "ideal_rsi_min": 52.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.0,
+        "ideal_atr_pct_max": 4.8
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.25,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.065,
+        "take_profit_atr": 2.6,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      }
+    },
+    {
+      "version": "1.3.0",
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "engine_mode": "dual_ambush_regime",
+      "status": "champion",
+      "label": "主力埋伏+情绪自适应版",
+      "description": "融合实时+近2日主力净额达标、20日回调低位【🎯提前埋伏】双甜点识别与牛熊大盘情绪三档自适应买点",
+      "strengths": [
+        "识别真实主力大单净流入与近2日底仓达标，惩罚放量净流出诱多",
+        "兼顾 🚀主升突破 与 🎯提前埋伏（低位挖坑首阳/底仓试盘）双通道",
+        "牛市自动提前买点防踏空，弱市自动后置买点等回踩低吸，并增加准ST亏损折价"
+      ],
+      "known_flaws": [
+        "极端单边逼空行情下若过度偏向低位埋伏，需与 v1.2.0 箱体突破版实盘赛马检验弹性"
+      ],
+      "eliminated_flaws": [
+        "淘汰纯量比不分买卖方向及量比>12误打0分的缺陷",
+        "淘汰单一固定 0.15×ATR 挂单在强弱市错配的问题",
+        "淘汰平/微低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+      ],
+      "arena_stats": {
+        "weeks_evaluated": 0,
+        "total_filled": 0,
+        "consecutive_lag_weeks": 0,
+        "last_week": null,
+        "last_win_rate_pct": null,
+        "last_avg_ret_pct": null
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 1500.0,
+        "min_turnover_pct": 0.2,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": -0.4,
+        "max_open_gap_pct": 5.2,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.6,
+        "top_k_candidates_for_kline": 60,
+        "pick_count": 3
+      },
+      "ambush": {
+        "enabled": true,
+        "max_pos_20d_for_ambush": 0.62,
+        "max_pos_20d_for_trial_base": 0.72,
+        "max_pct_chg_for_ambush": 4.6,
+        "main_flow_target_wan": 4500.0,
+        "morning_flow_target_wan": 800.0,
+        "min_active_buy_ratio": 0.55
+      },
+      "regime": {
+        "bull_score_min": 65.0,
+        "bear_score_max": 42.0,
+        "bull_buy_pullback_atr": 0.02,
+        "neutral_buy_pullback_atr": 0.15,
+        "ambush_buy_pullback_atr": 0.08,
+        "bear_buy_pullback_atr": 0.28,
+        "bull_max_pct_chg": 7.5,
+        "bear_max_open_gap_pct": 3.8
+      },
+      "factor_weights": {
+        "opening_momentum": 0.215,
+        "volume_surge": 0.21,
+        "trend_alignment": 0.175,
+        "breakout_position": 0.17,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.5,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.8,
+        "ideal_volume_ratio_max": 8.5,
+        "ideal_rsi_min": 48.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.2,
+        "ideal_atr_pct_max": 5.5
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.25,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.065,
+        "take_profit_atr": 2.6,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      }
+    }
+  ],
+  "arena_leaderboard": [
+    {
+      "total": 18,
+      "filled": 18,
+      "wins": 13,
+      "win_rate_pct": 72.2,
+      "tp_count": 10,
+      "sl_count": 4,
+      "holding_count": 4,
+      "avg_ret_pct": 7.29,
+      "sum_ret_pct": 131.19,
+      "version": "1.0.0",
+      "label": "初代多因子基准版",
+      "status": "active",
+      "engine_mode": "classic",
+      "ambush_count": 6,
+      "strengths": [
+        "顺势突破捕捉能力直接，规则简洁透明",
+        "严格要求 2:1 以上盈亏比与 ATR14 动态止损"
+      ],
+      "known_flaws": [
+        "早盘高开容忍度偏宽（5.5%），震荡市易追高回落",
+        "量比不分多空方向，且量比>12时误打0分"
+      ],
+      "eliminated_flaws": [],
+      "eliminated_reason": null
+    },
+    {
+      "total": 6,
+      "filled": 6,
+      "wins": 5,
+      "win_rate_pct": 83.3,
+      "tp_count": 1,
+      "sl_count": 0,
+      "holding_count": 5,
+      "avg_ret_pct": 6.64,
+      "sum_ret_pct": 39.83,
+      "version": "1.1.0",
+      "label": "防追高首轮迭代版",
+      "status": "active",
+      "engine_mode": "classic",
+      "ambush_count": 1,
+      "strengths": [
+        "收紧 max_open_gap_pct 至 5.2% 抑制早盘盲目追高",
+        "初步降低均线高位钝化权重"
+      ],
+      "known_flaws": [
+        "仍仅识别 20 日高位突破（pos_20d>=78%），漏选底部拐点票",
+        "未接入真实主力净流入方向"
+      ],
+      "eliminated_flaws": [
+        "淘汰 v1.0.0 过宽的 5.5% 高开追涨阈值"
+      ],
+      "eliminated_reason": null
+    },
+    {
+      "total": 6,
+      "filled": 6,
+      "wins": 5,
+      "win_rate_pct": 83.3,
+      "tp_count": 0,
+      "sl_count": 0,
+      "holding_count": 6,
+      "avg_ret_pct": 1.58,
+      "sum_ret_pct": 9.48,
+      "version": "1.2.0",
+      "label": "箱体突破强化版",
+      "status": "active",
+      "engine_mode": "classic",
+      "ambush_count": 1,
+      "strengths": [
+        "专注 20 日箱体上沿强势突破标的，趋势主升期爆发力强",
+        "经过 W48 完整周度 86.7% 胜率样本验证"
+      ],
+      "known_flaws": [
+        "固定要求开盘跳空 >= +0.3%，漏选微幅平/低开后主力直线抢筹股",
+        "固定 0.15×ATR 挂单，未区分牛熊市场环境"
+      ],
+      "eliminated_flaws": [
+        "进一步削弱均线过度多头发散（r=-0.39）追高倾向"
+      ],
+      "eliminated_reason": null
+    },
+    {
+      "total": 3,
+      "filled": 3,
+      "wins": 2,
+      "win_rate_pct": 66.7,
+      "tp_count": 0,
+      "sl_count": 0,
+      "holding_count": 3,
+      "avg_ret_pct": 0.42,
+      "sum_ret_pct": 1.26,
+      "version": "1.3.0",
+      "label": "主力埋伏+情绪自适应版",
+      "status": "champion",
+      "engine_mode": "dual_ambush_regime",
+      "ambush_count": 3,
+      "strengths": [
+        "识别真实主力大单净流入与近2日底仓达标，惩罚放量净流出诱多",
+        "兼顾 🚀主升突破 与 🎯提前埋伏（低位挖坑首阳/底仓试盘）双通道",
+        "牛市自动提前买点防踏空，弱市自动后置买点等回踩低吸，并增加准ST亏损折价"
+      ],
+      "known_flaws": [
+        "极端单边逼空行情下若过度偏向低位埋伏，需与 v1.2.0 箱体突破版实盘赛马检验弹性"
+      ],
+      "eliminated_flaws": [
+        "淘汰纯量比不分买卖方向及量比>12误打0分的缺陷",
+        "淘汰单一固定 0.15×ATR 挂单在强弱市错配的问题",
+        "淘汰平/微低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+      ],
+      "eliminated_reason": null
     }
   ],
   "formula_history": [
