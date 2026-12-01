@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01 09:57:18",
+  "generated_at": "2026-12-01 10:25:02",
   "reviews": [
     {
       "generated_at": "2026-11-27 15:30:54",
@@ -349,12 +349,15 @@
       },
       "ambush": {
         "enabled": true,
-        "max_pos_20d_for_ambush": 0.62,
-        "max_pos_20d_for_trial_base": 0.72,
-        "max_pct_chg_for_ambush": 4.6,
+        "force_in_top3": true,
+        "max_pos_20d_for_ambush": 0.56,
+        "max_pos_20d_for_trial_base": 0.58,
+        "max_ret_5d_for_ambush": 5.0,
+        "max_pct_chg_for_ambush": 4.5,
         "main_flow_target_wan": 4500.0,
         "morning_flow_target_wan": 800.0,
-        "min_active_buy_ratio": 0.55
+        "min_active_buy_ratio": 0.55,
+        "min_slot_score": 72.0
       },
       "regime": {
         "bull_score_min": 65.0,
@@ -402,18 +405,18 @@
     {
       "total": 18,
       "filled": 18,
-      "wins": 13,
-      "win_rate_pct": 72.2,
+      "wins": 14,
+      "win_rate_pct": 77.8,
       "tp_count": 10,
       "sl_count": 4,
       "holding_count": 4,
-      "avg_ret_pct": 7.29,
-      "sum_ret_pct": 131.19,
+      "avg_ret_pct": 7.34,
+      "sum_ret_pct": 132.04,
       "version": "1.0.0",
       "label": "初代多因子基准版",
       "status": "active",
       "engine_mode": "classic",
-      "ambush_count": 6,
+      "ambush_count": 2,
       "strengths": [
         "顺势突破捕捉能力直接，规则简洁透明",
         "严格要求 2:1 以上盈亏比与 ATR14 动态止损"
@@ -428,18 +431,18 @@
     {
       "total": 6,
       "filled": 6,
-      "wins": 5,
-      "win_rate_pct": 83.3,
+      "wins": 6,
+      "win_rate_pct": 100.0,
       "tp_count": 1,
       "sl_count": 0,
       "holding_count": 5,
-      "avg_ret_pct": 6.64,
-      "sum_ret_pct": 39.83,
+      "avg_ret_pct": 5.74,
+      "sum_ret_pct": 34.42,
       "version": "1.1.0",
       "label": "防追高首轮迭代版",
       "status": "active",
       "engine_mode": "classic",
-      "ambush_count": 1,
+      "ambush_count": 0,
       "strengths": [
         "收紧 max_open_gap_pct 至 5.2% 抑制早盘盲目追高",
         "初步降低均线高位钝化权重"
@@ -456,18 +459,18 @@
     {
       "total": 6,
       "filled": 6,
-      "wins": 5,
-      "win_rate_pct": 83.3,
+      "wins": 6,
+      "win_rate_pct": 100.0,
       "tp_count": 0,
       "sl_count": 0,
       "holding_count": 6,
-      "avg_ret_pct": 1.58,
-      "sum_ret_pct": 9.48,
+      "avg_ret_pct": 1.72,
+      "sum_ret_pct": 10.35,
       "version": "1.2.0",
       "label": "箱体突破强化版",
       "status": "active",
       "engine_mode": "classic",
-      "ambush_count": 1,
+      "ambush_count": 0,
       "strengths": [
         "专注 20 日箱体上沿强势突破标的，趋势主升期爆发力强",
         "经过 W48 完整周度 86.7% 胜率样本验证"
@@ -484,18 +487,18 @@
     {
       "total": 3,
       "filled": 3,
-      "wins": 2,
-      "win_rate_pct": 66.7,
+      "wins": 1,
+      "win_rate_pct": 33.3,
       "tp_count": 0,
       "sl_count": 0,
       "holding_count": 3,
-      "avg_ret_pct": 0.42,
-      "sum_ret_pct": 1.26,
+      "avg_ret_pct": 0.46,
+      "sum_ret_pct": 1.38,
       "version": "1.3.0",
       "label": "主力埋伏+情绪自适应版",
       "status": "champion",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 3,
+      "ambush_count": 2,
       "strengths": [
         "识别真实主力大单净流入与近2日底仓达标，惩罚放量净流出诱多",
         "兼顾 🚀主升突破 与 🎯提前埋伏（低位挖坑首阳/底仓试盘）双通道",
@@ -669,12 +672,15 @@
     },
     "ambush": {
       "enabled": true,
-      "max_pos_20d_for_ambush": 0.62,
-      "max_pos_20d_for_trial_base": 0.72,
-      "max_pct_chg_for_ambush": 4.6,
+      "force_in_top3": true,
+      "max_pos_20d_for_ambush": 0.56,
+      "max_pos_20d_for_trial_base": 0.58,
+      "max_ret_5d_for_ambush": 5.0,
+      "max_pct_chg_for_ambush": 4.5,
       "main_flow_target_wan": 4500.0,
       "morning_flow_target_wan": 800.0,
-      "min_active_buy_ratio": 0.55
+      "min_active_buy_ratio": 0.55,
+      "min_slot_score": 72.0
     },
     "regime": {
       "bull_score_min": 65.0,

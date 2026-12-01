@@ -280,9 +280,12 @@
     if (verKeys.length < 2) return '';
 
     const codeCount = {};
+    const codeEngines = {};
     verKeys.forEach((vk) => {
       (arena[vk] || []).forEach((item) => {
         codeCount[item.code] = (codeCount[item.code] || 0) + 1;
+        if (!codeEngines[item.code]) codeEngines[item.code] = new Set();
+        codeEngines[item.code].add(item.engine_mode || (vk >= '1.3.0' ? 'dual_ambush_regime' : 'classic'));
       });
     });
 
@@ -296,7 +299,10 @@
         if (!it) return '<td class="muted">-</td>';
         const sim = it.sim || {};
         const tp = it.trade_plan || {};
-        const shared = codeCount[it.code] >= 2 ? ' <span class="pill-tag pill-flow-ok" style="padding:1px 4px;font-size:10px">共振</span>' : '';
+        const isCrossGen = codeEngines[it.code] && codeEngines[it.code].size >= 2;
+        const shared = isCrossGen
+          ? ' <span class="pill-tag pill-tp" style="padding:1px 5px;font-size:10px" title="突破版与双模主战版同时选中">🌟跨代共振</span>'
+          : (codeCount[it.code] >= 2 ? ' <span class="pill-tag pill-flow-ok" style="padding:1px 4px;font-size:10px" title="同源经典版本同时选中">同系共振</span>' : '');
         const mTag = (it.is_ambush || it.setup_type === 'ambush')
           ? '<span class="pill-tag pill-ambush" style="padding:1px 5px;font-size:10px">🎯埋伏</span>'
           : '<span class="pill-tag pill-breakout" style="padding:1px 5px;font-size:10px">🚀突破</span>';
@@ -404,6 +410,11 @@
       ? ` <span class="pill-tag pill-flow-ok" style="padding:1px 5px;font-size:10px">${esc(flowStatus)}</span>`
       : '';
 
+    const resVers = Array.isArray(p.resonance_versions) ? p.resonance_versions : [];
+    const resBadge = resVers.length >= 2
+      ? `<span class="pill-tag pill-tp" title="与 ${esc(resVers.join('/'))} 共振选中">🌟 多版共振(${resVers.length})</span>`
+      : '';
+
     return `
       <article class="pick-card ${isAmbush ? 'is-ambush' : ''}">
         <div class="pick-top">
@@ -412,6 +423,7 @@
             <span class="pick-name">${esc(p.name)}</span>
             <span class="pick-code">${esc(p.code)}</span>
             ${setupBadgeHtml(p, session)}
+            ${resBadge}
             <span class="pill-tag ${session === 'morning' ? 'pill-morning' : 'pill-tail'}">${session === 'morning' ? '早盘' : '尾盘'} v${esc(p.formula_version || '1.0')}</span>
           </div>
           <div class="score-ring">
