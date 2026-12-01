@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01 10:25:02",
+  "generated_at": "2026-12-01 13:47:51",
   "reviews": [
     {
       "generated_at": "2026-11-27 15:30:54",
@@ -302,22 +302,118 @@
       "version": "1.3.0",
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "engine_mode": "dual_ambush_regime",
-      "status": "champion",
-      "label": "主力埋伏+情绪自适应版",
-      "description": "融合实时+近2日主力净额达标、20日回调低位【🎯提前埋伏】双甜点识别与牛熊大盘情绪三档自适应买点",
+      "engine_mode": "ambush_v13",
+      "status": "active",
+      "label": "主力底仓埋伏偏重版",
+      "description": "首版融合实时+近2日主力净额达标、宽口径主力底仓埋伏识别与牛熊情绪自适应挂单（偏重主力底仓埋伏打分）",
       "strengths": [
-        "识别真实主力大单净流入与近2日底仓达标，惩罚放量净流出诱多",
-        "兼顾 🚀主升突破 与 🎯提前埋伏（低位挖坑首阳/底仓试盘）双通道",
-        "牛市自动提前买点防踏空，弱市自动后置买点等回踩低吸，并增加准ST亏损折价"
+        "重仓捕捉近2日主力大单建仓（数千万至数亿）的低中位标的",
+        "弱势行情下防御倾向鲜明，全部聚焦主力高净流入底仓股"
       ],
       "known_flaws": [
-        "极端单边逼空行情下若过度偏向低位埋伏，需与 v1.2.0 箱体突破版实盘赛马检验弹性"
+        "埋伏拐点均线补偿偏高（最高95分），容易压制传统箱体突破股进前三",
+        "未限制前5日涨幅，部分中继回踩股也被归入埋伏池"
       ],
       "eliminated_flaws": [
         "淘汰纯量比不分买卖方向及量比>12误打0分的缺陷",
-        "淘汰单一固定 0.15×ATR 挂单在强弱市错配的问题",
-        "淘汰平/微低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+        "淘汰微幅低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+      ],
+      "arena_stats": {
+        "weeks_evaluated": 0,
+        "total_filled": 0,
+        "consecutive_lag_weeks": 0,
+        "last_week": null,
+        "last_win_rate_pct": null,
+        "last_avg_ret_pct": null
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 1500.0,
+        "min_turnover_pct": 0.2,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": -0.4,
+        "max_open_gap_pct": 5.2,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.6,
+        "top_k_candidates_for_kline": 60,
+        "pick_count": 3
+      },
+      "ambush": {
+        "enabled": true,
+        "max_pos_20d_for_ambush": 0.62,
+        "max_pos_20d_for_trial_base": 0.72,
+        "max_pct_chg_for_ambush": 4.6,
+        "main_flow_target_wan": 4500.0,
+        "morning_flow_target_wan": 800.0,
+        "min_active_buy_ratio": 0.55
+      },
+      "regime": {
+        "bull_score_min": 65.0,
+        "bear_score_max": 42.0,
+        "bull_buy_pullback_atr": 0.02,
+        "neutral_buy_pullback_atr": 0.15,
+        "ambush_buy_pullback_atr": 0.08,
+        "bear_buy_pullback_atr": 0.28,
+        "bull_max_pct_chg": 7.5,
+        "bear_max_open_gap_pct": 3.8
+      },
+      "factor_weights": {
+        "opening_momentum": 0.215,
+        "volume_surge": 0.21,
+        "trend_alignment": 0.175,
+        "breakout_position": 0.17,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.5,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.8,
+        "ideal_volume_ratio_max": 8.5,
+        "ideal_rsi_min": 48.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.2,
+        "ideal_atr_pct_max": 5.5
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.25,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.065,
+        "take_profit_atr": 2.6,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      }
+    },
+    {
+      "version": "1.4.0",
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "engine_mode": "dual_ambush_regime",
+      "status": "champion",
+      "label": "攻守均衡双模+共振版",
+      "description": "在保留主力净额与情绪自适应基础上，严控真低位未涨埋伏（前5日<=5%、箱体<=56%），拉平突破/埋伏打分标尺并实行随市动态席位配比（强市2~3突破 / 震荡2突破+1埋伏 / 弱市1突破+2埋伏）",
+      "strengths": [
+        "兼顾 🚀主升突破（跨代共振优先）与 🎯真低位未涨埋伏，杜绝单一风格霸榜",
+        "按大盘强弱自动调节突破与埋伏席位配比及挂单深浅"
+      ],
+      "known_flaws": [
+        "与 v1.2.0（纯突破版）及 v1.3.0（纯主力底仓埋伏偏重版）同台实盘赛马检验中"
+      ],
+      "eliminated_flaws": [
+        "修正 v1.3.0 埋伏均线补偿过高导致突破股被挤出前三的问题",
+        "剔除前5日已大涨 >5% 的中继股混入埋伏标签的问题"
       ],
       "arena_stats": {
         "weeks_evaluated": 0,
@@ -405,13 +501,13 @@
     {
       "total": 18,
       "filled": 18,
-      "wins": 14,
-      "win_rate_pct": 77.8,
+      "wins": 12,
+      "win_rate_pct": 66.7,
       "tp_count": 10,
       "sl_count": 4,
       "holding_count": 4,
-      "avg_ret_pct": 7.34,
-      "sum_ret_pct": 132.04,
+      "avg_ret_pct": 6.94,
+      "sum_ret_pct": 124.97,
       "version": "1.0.0",
       "label": "初代多因子基准版",
       "status": "active",
@@ -431,13 +527,13 @@
     {
       "total": 6,
       "filled": 6,
-      "wins": 6,
-      "win_rate_pct": 100.0,
-      "tp_count": 1,
+      "wins": 4,
+      "win_rate_pct": 66.7,
+      "tp_count": 2,
       "sl_count": 0,
-      "holding_count": 5,
-      "avg_ret_pct": 5.74,
-      "sum_ret_pct": 34.42,
+      "holding_count": 4,
+      "avg_ret_pct": 6.76,
+      "sum_ret_pct": 40.56,
       "version": "1.1.0",
       "label": "防追高首轮迭代版",
       "status": "active",
@@ -459,13 +555,13 @@
     {
       "total": 6,
       "filled": 6,
-      "wins": 6,
-      "win_rate_pct": 100.0,
+      "wins": 4,
+      "win_rate_pct": 66.7,
       "tp_count": 0,
       "sl_count": 0,
       "holding_count": 6,
-      "avg_ret_pct": 1.72,
-      "sum_ret_pct": 10.35,
+      "avg_ret_pct": 0.82,
+      "sum_ret_pct": 4.92,
       "version": "1.2.0",
       "label": "箱体突破强化版",
       "status": "active",
@@ -487,35 +583,83 @@
     {
       "total": 3,
       "filled": 3,
-      "wins": 1,
-      "win_rate_pct": 33.3,
+      "wins": 2,
+      "win_rate_pct": 66.7,
       "tp_count": 0,
       "sl_count": 0,
       "holding_count": 3,
-      "avg_ret_pct": 0.46,
-      "sum_ret_pct": 1.38,
+      "avg_ret_pct": 0.51,
+      "sum_ret_pct": 1.52,
       "version": "1.3.0",
-      "label": "主力埋伏+情绪自适应版",
+      "label": "主力底仓埋伏偏重版",
+      "status": "active",
+      "engine_mode": "ambush_v13",
+      "ambush_count": 3,
+      "strengths": [
+        "重仓捕捉近2日主力大单建仓（数千万至数亿）的低中位标的",
+        "弱势行情下防御倾向鲜明，全部聚焦主力高净流入底仓股"
+      ],
+      "known_flaws": [
+        "埋伏拐点均线补偿偏高（最高95分），容易压制传统箱体突破股进前三",
+        "未限制前5日涨幅，部分中继回踩股也被归入埋伏池"
+      ],
+      "eliminated_flaws": [
+        "淘汰纯量比不分买卖方向及量比>12误打0分的缺陷",
+        "淘汰微幅低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+      ],
+      "eliminated_reason": null
+    },
+    {
+      "total": 3,
+      "filled": 3,
+      "wins": 3,
+      "win_rate_pct": 100.0,
+      "tp_count": 0,
+      "sl_count": 0,
+      "holding_count": 3,
+      "avg_ret_pct": 0.43,
+      "sum_ret_pct": 1.29,
+      "version": "1.4.0",
+      "label": "攻守均衡双模+共振版",
       "status": "champion",
       "engine_mode": "dual_ambush_regime",
       "ambush_count": 2,
       "strengths": [
-        "识别真实主力大单净流入与近2日底仓达标，惩罚放量净流出诱多",
-        "兼顾 🚀主升突破 与 🎯提前埋伏（低位挖坑首阳/底仓试盘）双通道",
-        "牛市自动提前买点防踏空，弱市自动后置买点等回踩低吸，并增加准ST亏损折价"
+        "兼顾 🚀主升突破（跨代共振优先）与 🎯真低位未涨埋伏，杜绝单一风格霸榜",
+        "按大盘强弱自动调节突破与埋伏席位配比及挂单深浅"
       ],
       "known_flaws": [
-        "极端单边逼空行情下若过度偏向低位埋伏，需与 v1.2.0 箱体突破版实盘赛马检验弹性"
+        "与 v1.2.0（纯突破版）及 v1.3.0（纯主力底仓埋伏偏重版）同台实盘赛马检验中"
       ],
       "eliminated_flaws": [
-        "淘汰纯量比不分买卖方向及量比>12误打0分的缺陷",
-        "淘汰单一固定 0.15×ATR 挂单在强弱市错配的问题",
-        "淘汰平/微低开（-0.4%~0.3%）主力抢筹股被硬门槛误拦的问题"
+        "修正 v1.3.0 埋伏均线补偿过高导致突破股被挤出前三的问题",
+        "剔除前5日已大涨 >5% 的中继股混入埋伏标签的问题"
       ],
       "eliminated_reason": null
     }
   ],
   "formula_history": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-01",
+      "week": "2026-W49",
+      "reason": "新增 v1.4.0 攻守均衡双模版（原 v1.3.0 完整冻结保留于赛马池对照）：解决埋伏给分偏松挤出突破股的问题，实现【🚀突破+共振】与【🎯真低位埋伏】按大盘强弱动态配比",
+      "metrics": null,
+      "changes": [
+        "保留冻结 `v1.3.0` 原始主力埋伏偏重规则于赛马池继续实盘跟踪，所有升级独立写入新版本 `v1.4.0`",
+        "收紧【🎯提前埋伏】真低位定义：新增 `max_ret_5d_for_ambush <= 5.0%` 且 `pos_20d <= 56%`，将前5日已大涨中继股归回突破池",
+        "拉平双模打分标尺：将埋伏拐点均线补偿上限回调至 `82分`，放宽主升突破股相对 MA20 健康偏离区间至 `11.5%`",
+        "动态席位配比与跨代共振：强市 `2~3突破`、震荡 `2突破+1埋伏`、弱市 `1突破(共振优先)+2埋伏`"
+      ],
+      "factor_weights": {
+        "opening_momentum": 0.215,
+        "volume_surge": 0.21,
+        "trend_alignment": 0.175,
+        "breakout_position": 0.17,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1
+      }
+    },
     {
       "version": "1.3.0",
       "date": "2026-12-01",
@@ -647,9 +791,9 @@
     }
   ],
   "current_morning_formula": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "updated_at": "2026-12-01",
-    "description": "A股早盘双模动量与主力潜伏量化选股公式 v1.3.0（融合近2日主力净额达标、20日挖坑低位提前埋伏与牛熊情绪自适应买点）",
+    "description": "A股早盘攻守均衡双模量化公式 v1.4.0（严控真低位埋伏 + 突破/埋伏标尺拉平 + 牛熊动态席位配比 + 跨代共振加权）",
     "universe": {
       "allowed_boards": [
         "main"
