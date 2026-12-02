@@ -779,7 +779,41 @@ input, select {
 
 .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-/* Portfolio Form */
+/* Portfolio Form & Summary */
+.pos-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pos-summary-grid .stat-tile .v {
+  font-size: 19px;
+}
+.pos-actions-cell {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.pos-actions-cell button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.pos-note-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: normal;
+  max-width: 240px;
+  line-height: 1.35;
+}
+.pos-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--down);
+  margin-right: 4px;
+  vertical-align: 1px;
+}
 .pos-form {
   background: var(--card-alt);
   border: 1px solid var(--line);

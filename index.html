@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <title>A股量化选股看板 · 早盘双模埋伏 / 尾盘蓄势 / 资金流 / 主力成本</title>
-<link rel="stylesheet" href="css/style.css?v=20261201-1">
+<link rel="stylesheet" href="css/style.css?v=20261202-1">
 </head>
 <body>
 <header class="site-header">
@@ -29,7 +29,7 @@
     <a href="#/day" data-tab="day">🎯 每日选股</a>
     <a href="#/stock" data-tab="stock">📊 个股图表</a>
     <a href="#/history" data-tab="history">🗂 历史战绩<span class="badge muted-badge" id="histCount">0</span></a>
-    <a href="#/review" data-tab="review">🧪 复盘与持仓</a>
+    <a href="#/review" data-tab="review">💼 复盘与持仓<span class="badge muted-badge" id="posCount" hidden>0</span></a>
   </nav>
 </header>
 
@@ -129,22 +129,26 @@
   <section id="view-review" class="view" hidden>
     <div class="card" id="portfolioCard">
       <div class="card-head">
-        <h2>💼 本地自选 / 持仓跟踪 <small class="muted">（仅保存在本机浏览器）</small></h2>
+        <h2>💼 实盘持仓记录与监控</h2>
         <div class="filter-row">
+          <button type="button" id="btnRefreshPos" class="btn-outline" title="通过实时行情接口刷新全部持仓最新价、市值、当日盈亏与止盈止损状态">🔄 刷新实时行情</button>
           <button type="button" id="btnAddPos" class="primary">＋ 记录持仓</button>
+          <button type="button" id="btnSyncServerPos" title="从最新同步的持仓快照重新载入">☁️ 同步快照</button>
           <button type="button" id="btnExportPos">⬇️ 导出</button>
           <button type="button" id="btnImportPos">⬆️ 导入</button>
           <input type="file" id="importPosFile" accept=".json,application/json" hidden>
         </div>
       </div>
+      <div id="portfolioMetaStrip" class="day-meta-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:10px"></div>
       <div id="posFormWrap" class="pos-form" hidden>
         <div class="pos-form-grid">
-          <label>代码<input type="text" id="pfCode" maxlength="6" placeholder="如 603236"></label>
-          <label>名称<input type="text" id="pfName" placeholder="如 移远通信"></label>
-          <label>成本价<input type="number" id="pfCost" step="0.001" placeholder="78.33"></label>
-          <label>股数<input type="number" id="pfShares" step="100" value="100"></label>
-          <label>止盈价<input type="number" id="pfTp" step="0.01" placeholder="90.90"></label>
-          <label>止损价<input type="number" id="pfSl" step="0.01" placeholder="73.24"></label>
+          <label>代码<input type="text" id="pfCode" maxlength="6" placeholder="如 000938"></label>
+          <label>名称<input type="text" id="pfName" placeholder="如 紫光股份"></label>
+          <label>成本价<input type="number" id="pfCost" step="0.001" placeholder="25.817"></label>
+          <label>持仓股数<input type="number" id="pfShares" step="100" value="100"></label>
+          <label>可用股数<input type="number" id="pfAvail" step="100" placeholder="留空按T+1自动"></label>
+          <label>止盈价<input type="number" id="pfTp" step="0.001" placeholder="29.51"></label>
+          <label>止损价<input type="number" id="pfSl" step="0.001" placeholder="24.16"></label>
           <label>买入日<input type="date" id="pfDate"></label>
           <label>备注<input type="text" id="pfNote" placeholder="选填"></label>
         </div>
@@ -168,8 +172,8 @@
 
 <div id="toast"></div>
 
-<script src="js/live.js?v=20261130-4"></script>
+<script src="js/live.js?v=20261202-1"></script>
 <script src="js/charts.js?v=20261130-3"></script>
-<script src="js/app.js?v=20261201-3"></script>
+<script src="js/app.js?v=20261202-1"></script>
 </body>
 </html>

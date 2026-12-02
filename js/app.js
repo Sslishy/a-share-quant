@@ -18,9 +18,17 @@
     showMainCost: true,
     showPlan: true,
     positions: [],
+    closedPositions: [],
+    serverPositionsPayload: null,
+    posLiveQuotes: {},
+    posLiveUpdatedAt: null,
+    posLocalModified: false,
+    editingPosIdx: -1,
+    posRefreshing: false,
   };
 
   const POS_STORAGE_KEY = 'aq_local_positions_v1';
+  const POS_SYNC_VER_KEY = 'aq_positions_sync_ver_v1';
   const THEME_STORAGE_KEY = 'aq_theme_v1';
 
   const FACTOR_LABELS = {
@@ -1198,83 +1206,484 @@
     });
   }
 
-  // ==================== TAB 4: REVIEWS & LOCAL PORTFOLIO ====================
+  // ==================== TAB 4: REVIEWS & LIVE PORTFOLIO ====================
+  function localTodayStr() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function isEtfItem(p) {
+    if (!p) return false;
+    if (p.is_etf) return true;
+    const c = String(p.code || '').trim();
+    return c.startsWith('1') || c.startsWith('5');
+  }
+
+  function fmtPx(v, codeOrItem) {
+    if (v == null || !Number.isFinite(Number(v))) return '-';
+    const n = Number(v);
+    const etf = typeof codeOrItem === 'object' ? isEtfItem(codeOrItem) : (String(codeOrItem || '').startsWith('1') || String(codeOrItem || '').startsWith('5'));
+    return n.toFixed(etf ? 3 : 2);
+  }
+
+  function fmtYuan(v, withSign = false) {
+    if (v == null || !Number.isFinite(Number(v))) return '-';
+    const n = Number(v);
+    const absStr = Math.abs(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (n < 0) return `-${absStr}`;
+    return withSign && n > 0 ? `+${absStr}` : absStr;
+  }
+
+  function normalizePosItem(raw) {
+    const code = String(raw.code || '').trim();
+    const shares = Number(raw.shares) || 0;
+    const cost = Number(raw.cost != null ? raw.cost : raw.buy_price) || 0;
+    const date = String(raw.date || raw.buy_date || '');
+    const sellableDate = String(raw.sellable_date || date || '');
+    const avail = raw.available_shares != null && raw.available_shares !== ''
+      ? Number(raw.available_shares)
+      : (sellableDate && localTodayStr() < sellableDate ? 0 : shares);
+    const tp = raw.tp != null ? Number(raw.tp) : (raw.take_profit_price != null ? Number(raw.take_profit_price) : null);
+    const sl = raw.sl != null ? Number(raw.sl) : (raw.stop_loss_price != null ? Number(raw.stop_loss_price) : null);
+    return {
+      id: raw.id || `${code}-${date || Date.now()}`,
+      code,
+      name: String(raw.name || code),
+      is_etf: Boolean(raw.is_etf || code.startsWith('1') || code.startsWith('5')),
+      shares,
+      available_shares: Number.isFinite(avail) ? avail : shares,
+      cost,
+      date,
+      sellable_date: sellableDate,
+      tp: Number.isFinite(tp) && tp > 0 ? tp : null,
+      sl: Number.isFinite(sl) && sl > 0 ? sl : null,
+      highest_price_since_entry: Number(raw.highest_price_since_entry) || cost,
+      trailing_stop_trigger_pct: Number(raw.trailing_stop_trigger_pct) || 8.0,
+      trailing_stop_drawdown_pct: Number(raw.trailing_stop_drawdown_pct) || 3.0,
+      synced_at: raw.synced_at || '',
+      note: String(raw.note != null ? raw.note : (raw.notes || '')),
+    };
+  }
+
+  function updatePosCountBadge() {
+    const badge = $('#posCount');
+    if (!badge) return;
+    const n = STATE.positions.length;
+    badge.textContent = String(n);
+    badge.hidden = n <= 0;
+  }
+
   function loadLocalPositions() {
     try {
       const raw = localStorage.getItem(POS_STORAGE_KEY);
-      STATE.positions = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(STATE.positions)) STATE.positions = [];
+      const arr = raw ? JSON.parse(raw) : [];
+      STATE.positions = Array.isArray(arr) ? arr.map(normalizePosItem) : [];
     } catch (_) {
       STATE.positions = [];
     }
+    updatePosCountBadge();
   }
 
-  function saveLocalPositions() {
+  function saveLocalPositions(markModified = true) {
     localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(STATE.positions));
+    if (markModified) STATE.posLocalModified = true;
+    updatePosCountBadge();
   }
 
-  function prefillPositionForm(d) {
+  async function loadServerPositions(forceOverwrite = false) {
+    try {
+      const resp = await fetch(`data/positions.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return false;
+      const payload = await resp.json();
+      if (!payload || !Array.isArray(payload.positions)) return false;
+
+      STATE.serverPositionsPayload = payload;
+      STATE.closedPositions = Array.isArray(payload.closed) ? payload.closed : [];
+
+      // Seed snapshot quotes where browser has not yet manually refreshed live quotes
+      payload.positions.forEach((p) => {
+        if (p.code && p.quote && p.quote.price > 0 && !STATE.posLiveQuotes[p.code]) {
+          STATE.posLiveQuotes[p.code] = Object.assign({}, p.quote, { _snapshot: true });
+        }
+      });
+
+      const serverVer = String(payload.synced_at || payload.generated_at || '');
+      const savedVer = localStorage.getItem(POS_SYNC_VER_KEY) || '';
+      const shouldAdopt = forceOverwrite || !STATE.positions.length || (serverVer && serverVer !== savedVer);
+
+      if (shouldAdopt) {
+        STATE.positions = payload.positions.map(normalizePosItem);
+        STATE.posLocalModified = false;
+        localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(STATE.positions));
+        if (serverVer) localStorage.setItem(POS_SYNC_VER_KEY, serverVer);
+        updatePosCountBadge();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function refreshPortfolioQuotes(opts = {}) {
+    if (STATE.posRefreshing) return;
+    const codes = Array.from(new Set(STATE.positions.map((p) => String(p.code || '').trim()).filter(Boolean)));
+    const btn = $('#btnRefreshPos');
+    STATE.posRefreshing = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>刷新中…';
+    }
+    try {
+      const res = await window.QuantLive.fetchBatchQuotes(codes, { includeIndices: true });
+      const quotes = (res && res.quotes) || {};
+      let updatedCnt = 0;
+      let dirtyHigh = false;
+      const todayStr = localTodayStr();
+
+      STATE.positions.forEach((p) => {
+        const q = quotes[p.code];
+        if (!q || !(q.price > 0)) return;
+        STATE.posLiveQuotes[p.code] = Object.assign({}, q, { _snapshot: false });
+        updatedCnt++;
+        const hi = Math.max(q.price, q.high || q.price);
+        if ((!p.date || todayStr >= p.date) && hi > (Number(p.highest_price_since_entry) || 0)) {
+          p.highest_price_since_entry = Number(hi.toFixed(3));
+          dirtyHigh = true;
+        }
+      });
+
+      if (dirtyHigh) {
+        localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(STATE.positions));
+      }
+
+      // Also refresh top header market index pills if returned
+      if (res && res.indices && STATE.index) {
+        STATE.index.market_status = STATE.index.market_status || {};
+        ['sh000001', 'sz399001'].forEach((k) => {
+          if (res.indices[k] && res.indices[k].price > 0) {
+            STATE.index.market_status[k] = Object.assign(STATE.index.market_status[k] || {}, {
+              price: res.indices[k].price,
+              pct_chg: res.indices[k].pct_chg,
+            });
+          }
+        });
+        renderHeaderMarket();
+      }
+
+      if (updatedCnt > 0 || !codes.length) {
+        STATE.posLiveUpdatedAt = res.updated_at || '';
+        renderLocalPositions();
+        if (!opts.silent) {
+          const shortT = (STATE.posLiveUpdatedAt || '').slice(11);
+          toast(codes.length ? `已刷新 ${updatedCnt}/${codes.length} 只持仓实时行情（${shortT}）` : `已刷新大盘行情（${shortT}）`);
+        }
+      } else if (!opts.silent) {
+        toast('未能拉取实时行情，请稍后重试');
+      }
+    } catch (err) {
+      if (!opts.silent) toast('刷新行情失败：' + (err && err.message ? err.message : '网络异常'));
+    } finally {
+      STATE.posRefreshing = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🔄 刷新实时行情';
+      }
+    }
+  }
+
+  function evaluatePositionMonitor(p, px, q, todayStr) {
+    const cost = Number(p.cost) || 0;
+    const tp = Number(p.tp) || 0;
+    const sl = Number(p.sl) || 0;
+    const isLockedT1 = (p.date === todayStr && Number(p.available_shares) === 0)
+      || (Boolean(p.sellable_date) && todayStr < p.sellable_date);
+    const canSell = !isLockedT1;
+
+    const prevHigh = Number(p.highest_price_since_entry) || cost;
+    const curHigh = Math.max(prevHigh, px, (q && q.high) || px);
+    const maxGainPct = cost > 0 ? ((curHigh / cost) - 1) * 100 : 0;
+    const ddPct = curHigh > 0 ? (1 - px / curHigh) * 100 : 0;
+    const distTpPct = tp > 0 && px > 0 ? ((tp / px) - 1) * 100 : 999;
+    const distSlPct = sl > 0 && px > 0 ? ((sl / px) - 1) * 100 : -999;
+
+    const triggerPct = Number(p.trailing_stop_trigger_pct) || 8.0;
+    const trailDdPct = Number(p.trailing_stop_drawdown_pct) || 3.0;
+
+    if (tp > 0 && px >= tp) {
+      return {
+        isAlert: true,
+        canSell,
+        cls: 'pill-tp',
+        label: canSell ? '🎯 触及止盈' : '🔒 达止盈(T+1)',
+        tip: `现价已触及目标止盈 ${fmtPx(tp, p)}`,
+      };
+    }
+    if (sl > 0 && px <= sl) {
+      return {
+        isAlert: true,
+        canSell,
+        cls: 'pill-sl',
+        label: canSell ? '🛑 跌破止损' : '🔒 破止损(T+1)',
+        tip: `现价已跌破止损线 ${fmtPx(sl, p)}`,
+      };
+    }
+    if (canSell && maxGainPct >= triggerPct && ddPct >= trailDdPct) {
+      return {
+        isAlert: true,
+        canSell,
+        cls: 'pill-hold',
+        label: '📉 移动止盈',
+        tip: `自高点 ${fmtPx(curHigh, p)} 回撤 ${ddPct.toFixed(1)}%`,
+      };
+    }
+    if (tp > 0 && distTpPct <= 2.0) {
+      return {
+        isAlert: true,
+        canSell,
+        cls: 'pill-hold',
+        label: '⚡ 接近止盈',
+        tip: `距目标止盈仅差 +${distTpPct.toFixed(1)}%`,
+      };
+    }
+    if (sl > 0 && distSlPct >= -2.0) {
+      return {
+        isAlert: true,
+        canSell,
+        cls: 'pill-sl',
+        label: '⚠️ 接近止损',
+        tip: `距止损仅余 ${distSlPct.toFixed(1)}%`,
+      };
+    }
+    if (!canSell) {
+      return {
+        isAlert: false,
+        canSell,
+        cls: 'pill-tail',
+        label: '🔒 T+1锁定',
+        tip: `今日买入，${p.sellable_date || '次日'}起可卖`,
+      };
+    }
+    return {
+      isAlert: false,
+      canSell,
+      cls: 'pill-neutral',
+      label: '✅ 持有观察',
+      tip: '价格处于止损与止盈安全区间内',
+    };
+  }
+
+  function prefillPositionForm(d, editIdx = -1) {
+    STATE.editingPosIdx = editIdx;
     $('#posFormWrap').hidden = false;
     $('#pfCode').value = d.code || '';
     $('#pfName').value = d.name || '';
-    $('#pfCost').value = d.cost || '';
-    $('#pfShares').value = d.shares || 100;
-    $('#pfTp').value = d.tp || '';
-    $('#pfSl').value = d.sl || '';
-    $('#pfDate').value = d.date || new Date().toISOString().slice(0, 10);
+    $('#pfCost').value = d.cost != null ? d.cost : '';
+    $('#pfShares').value = d.shares != null ? d.shares : 100;
+    if ($('#pfAvail')) {
+      $('#pfAvail').value = d.available_shares != null && editIdx >= 0 ? d.available_shares : '';
+    }
+    $('#pfTp').value = d.tp != null ? d.tp : '';
+    $('#pfSl').value = d.sl != null ? d.sl : '';
+    $('#pfDate').value = d.date || localTodayStr();
     $('#pfNote').value = d.note || '';
+    $('#btnSavePos').textContent = editIdx >= 0 ? '保存修改' : '保存持仓';
   }
 
   function renderLocalPositions() {
     const dirMap = {};
     ((STATE.index && STATE.index.stock_directory) || []).forEach((s) => { dirMap[s.code] = s; });
 
+    const todayStr = localTodayStr();
+    const srv = STATE.serverPositionsPayload || {};
+    const metaEl = $('#portfolioMetaStrip');
+    if (metaEl) {
+      const livePart = STATE.posLiveUpdatedAt
+        ? `<span><i class="pos-live-dot"></i><b>实时行情已刷新</b>：<b>${esc(STATE.posLiveUpdatedAt)}</b></span>`
+        : `<span>🕒 静态行情快照：<b>${esc(srv.generated_at || (STATE.index && STATE.index.generated_at) || '-')}</b>（点右上角「🔄 刷新实时行情」获取盘中最新价）</span>`;
+      const syncPart = srv.synced_at
+        ? `<span>📋 持仓对账基准：<b>${esc(srv.synced_at)}</b>${STATE.posLocalModified ? ' · <b class="gold">含本机修改</b>' : ''}</span>`
+        : '';
+      metaEl.innerHTML = `${livePart}${syncPart}`;
+    }
+
     if (!STATE.positions.length) {
-      $('#portfolioList').innerHTML = `<p class="hint">暂无本地持仓记录。可在「每日选股」卡片点「＋ 记持仓」或上方「＋ 记录持仓」添加，数据仅保存在本机浏览器，不会上传到公开仓库。</p>`;
+      $('#portfolioList').innerHTML = `<p class="hint">暂无在持仓位记录。可点击「🔄 刷新实时行情」、「＋ 记录持仓」或「☁️ 同步快照」载入持仓。</p>`;
       return;
     }
 
-    let totCost = 0, totPnl = 0;
+    let totCost = 0;
+    let totValue = 0;
+    let totPnl = 0;
+    let totDayPnl = 0;
+    let alertCount = 0;
+    let lockedCount = 0;
+
     const rows = STATE.positions.map((p, idx) => {
-      const live = dirMap[p.code];
-      const px = (live && live.price) || Number(p.cost);
+      const liveQ = STATE.posLiveQuotes[p.code] || null;
+      const dirQ = dirMap[p.code] || null;
+      const px = (liveQ && liveQ.price > 0)
+        ? Number(liveQ.price)
+        : ((dirQ && dirQ.price > 0) ? Number(dirQ.price) : Number(p.cost));
+      const pctChg = (liveQ && liveQ.pct_chg != null)
+        ? Number(liveQ.pct_chg)
+        : ((dirQ && dirQ.pct_chg != null) ? Number(dirQ.pct_chg) : null);
+      const preClose = (liveQ && liveQ.pre_close > 0)
+        ? Number(liveQ.pre_close)
+        : (pctChg != null && pctChg !== -100 ? px / (1 + pctChg / 100) : px);
+
       const cost = Number(p.cost) || 0;
       const shares = Number(p.shares) || 0;
-      const pnl = (px - cost) * shares;
+      const mktVal = px * shares;
+      const costVal = cost * shares;
+      const pnl = mktVal - costVal;
       const pnlPct = cost > 0 ? ((px / cost) - 1) * 100 : 0;
-      totCost += cost * shares;
+
+      // Today's PnL: if bought today, compare against cost; otherwise compare against pre_close
+      const isBoughtToday = p.date === todayStr;
+      const dayBasePx = isBoughtToday ? cost : preClose;
+      const dayPnl = dayBasePx > 0 ? (px - dayBasePx) * shares : 0;
+      const dayPct = dayBasePx > 0 ? ((px / dayBasePx) - 1) * 100 : 0;
+
+      totCost += costVal;
+      totValue += mktVal;
       totPnl += pnl;
+      totDayPnl += dayPnl;
+
+      const mon = evaluatePositionMonitor(p, px, liveQ, todayStr);
+      if (mon.isAlert) alertCount++;
+      if (!mon.canSell) lockedCount++;
+
+      const avail = !mon.canSell ? 0 : (p.available_shares != null ? Number(p.available_shares) : shares);
+      const etfTag = isEtfItem(p) ? ' <span class="pill-tag pill-tail" style="padding:1px 4px;font-size:10px">ETF</span>' : '';
+
       return `
         <tr>
-          <td><a href="#/stock/${esc(p.code)}" class="link-stock">${esc(p.name || p.code)}</a> <span class="muted num">${esc(p.code)}</span></td>
-          <td class="num">${shares}</td>
-          <td class="num">${fmtNum(cost, 3)}</td>
-          <td class="num"><b>${fmtNum(px, 2)}</b></td>
-          <td class="num ${clsSign(pnl)}"><b>${pnl >= 0 ? '+' : ''}${pnl.toFixed(0)}元 (${fmtPct(pnlPct)})</b></td>
-          <td class="num"><span class="up">${p.tp ? fmtNum(p.tp) : '-'}</span> / <span class="down">${p.sl ? fmtNum(p.sl) : '-'}</span></td>
-          <td class="num">${esc(p.date || '-')}</td>
-          <td class="muted">${esc(p.note || '')}</td>
-          <td><button type="button" class="danger btn-del-pos" data-idx="${idx}">删</button></td>
+          <td>
+            <div>
+              <a href="#/stock/${esc(p.code)}" class="link-stock">${esc(p.name || p.code)}</a>
+              <span class="muted num">${esc(p.code)}</span>${etfTag}
+            </div>
+            ${p.note ? `<div class="pos-note-sub" title="${esc(p.note)}">${esc(p.note)}</div>` : ''}
+          </td>
+          <td class="num">
+            <b>${shares.toLocaleString('zh-CN')}</b>
+            <div class="hint num" style="margin:0;font-size:11px">可用 ${avail.toLocaleString('zh-CN')}</div>
+          </td>
+          <td class="num">
+            <div><b class="${clsSign(pctChg)}">${fmtPx(px, p)}</b>${pctChg != null ? ` <small class="${clsSign(pctChg)}">(${fmtPct(pctChg)})</small>` : ''}</div>
+            <div class="hint num" style="margin:0;font-size:11px">成本 ${Number(cost).toFixed(3)}</div>
+          </td>
+          <td class="num"><b>${fmtYuan(mktVal)}</b></td>
+          <td class="num ${clsSign(dayPnl)}">
+            <b>${fmtYuan(dayPnl, true)}</b>
+            <div style="font-size:11px">${fmtPct(dayPct)}</div>
+          </td>
+          <td class="num ${clsSign(pnl)}">
+            <b>${fmtYuan(pnl, true)}</b>
+            <div style="font-size:11px">${fmtPct(pnlPct)}</div>
+          </td>
+          <td class="num">
+            <span class="up">${p.tp ? fmtPx(p.tp, p) : '-'}</span> / <span class="down">${p.sl ? fmtPx(p.sl, p) : '-'}</span>
+          </td>
+          <td><span class="pill-tag ${mon.cls}" title="${esc(mon.tip)}">${mon.label}</span></td>
+          <td>
+            <div class="pos-actions-cell">
+              <button type="button" class="btn-edit-pos" data-idx="${idx}">改</button>
+              <button type="button" class="danger btn-del-pos" data-idx="${idx}">删</button>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
 
     const totPct = totCost > 0 ? (totPnl / totCost) * 100 : 0;
+    const prevValue = totValue - totDayPnl;
+    const totDayPct = prevValue > 0 ? (totDayPnl / prevValue) * 100 : 0;
+
+    // Closed / archived positions collapsible table
+    let closedHtml = '';
+    if (STATE.closedPositions && STATE.closedPositions.length) {
+      const cRows = STATE.closedPositions.map((c) => {
+        const rp = c.realized_pnl_yuan != null ? `<b class="${clsSign(c.realized_pnl_yuan)}">${fmtYuan(c.realized_pnl_yuan, true)}元</b>` : '<span class="muted">-</span>';
+        return `
+          <tr>
+            <td><a href="#/stock/${esc(c.code)}" class="link-stock">${esc(c.name || c.code)}</a> <span class="muted num">${esc(c.code)}</span></td>
+            <td class="num">${esc(c.buy_date || '-')}</td>
+            <td class="num">${esc(c.closed_date || '-')}</td>
+            <td class="num">${rp}</td>
+            <td class="muted" style="white-space:normal">${esc(c.notes || c.note || '')}</td>
+          </tr>
+        `;
+      }).join('');
+      closedHtml = `
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-size:13px;color:var(--muted);font-weight:600">📦 查看已清仓 / 历史归档记录（${STATE.closedPositions.length} 条）</summary>
+          <div class="table-wrap" style="margin-top:8px">
+            <table class="data-table compact-table">
+              <thead><tr><th>标的</th><th class="num">买入日</th><th class="num">清仓/归档日</th><th class="num">记录盈亏</th><th>说明</th></tr></thead>
+              <tbody>${cRows}</tbody>
+            </table>
+          </div>
+        </details>
+      `;
+    }
+
     $('#portfolioList').innerHTML = `
-      <div class="hint num" style="margin:0 0 8px">
-        总投入：<b>${totCost.toFixed(0)}元</b> ｜ 参考浮盈：<b class="${clsSign(totPnl)}">${totPnl >= 0 ? '+' : ''}${totPnl.toFixed(0)}元 (${fmtPct(totPct)})</b>
+      <div class="pos-summary-grid">
+        <div class="stat-tile">
+          <div class="k">持仓总市值</div>
+          <div class="v num">${fmtYuan(totValue)} <small style="font-size:12px;font-weight:500">元</small></div>
+          <div class="s num">在持 <b>${STATE.positions.length}</b> 只 · 持仓成本 ${fmtYuan(totCost)} 元</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">累计持仓浮盈</div>
+          <div class="v num ${clsSign(totPnl)}">${fmtYuan(totPnl, true)} <small style="font-size:12px;font-weight:600">(${fmtPct(totPct)})</small></div>
+          <div class="s">按当前最新价对比持仓成本</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">当日参考盈亏</div>
+          <div class="v num ${clsSign(totDayPnl)}">${fmtYuan(totDayPnl, true)} <small style="font-size:12px;font-weight:600">(${fmtPct(totDayPct)})</small></div>
+          <div class="s">旧仓按昨收 · 今日新仓按成交成本</div>
+        </div>
+        <div class="stat-tile">
+          <div class="k">风控预警 / T+1 锁定</div>
+          <div class="v num">${alertCount > 0 ? `<span class="up">${alertCount} 只预警</span>` : '<span class="muted">0 预警</span>'}</div>
+          <div class="s">今日 T+1 锁定 <b>${lockedCount}</b> 只 · 可卖 <b>${STATE.positions.length - lockedCount}</b> 只</div>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>股票</th><th class="num">股数</th><th class="num">成本价</th><th class="num">最新参考价</th><th class="num">估算盈亏</th><th class="num">止盈 / 止损</th><th class="num">买入日</th><th>备注</th><th>操作</th></tr></thead>
+          <thead>
+            <tr>
+              <th>标的 / 备注</th>
+              <th class="num">持仓 / 可用</th>
+              <th class="num">现价 / 成本</th>
+              <th class="num">市值(元)</th>
+              <th class="num">当日盈亏</th>
+              <th class="num">累计盈亏</th>
+              <th class="num">止盈 / 止损</th>
+              <th>监控状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
+      ${closedHtml}
     `;
+
+    $$('#portfolioList .btn-edit-pos').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.idx);
+        const item = STATE.positions[i];
+        if (item) prefillPositionForm(item, i);
+      });
+    });
     $$('#portfolioList .btn-del-pos').forEach((btn) => {
       btn.addEventListener('click', () => {
         STATE.positions.splice(Number(btn.dataset.idx), 1);
-        saveLocalPositions();
+        saveLocalPositions(true);
         renderLocalPositions();
         toast('已删除持仓记录');
       });
@@ -1282,6 +1691,9 @@
   }
 
   async function loadAndRenderReviews() {
+    if (!STATE.serverPositionsPayload) {
+      await loadServerPositions(false);
+    }
     renderLocalPositions();
     if (!STATE.reviews) {
       try {
@@ -1483,9 +1895,25 @@
       el.addEventListener('change', filterAndRenderHistoryTable);
     });
 
-    // Local portfolio form
-    $('#btnAddPos').addEventListener('click', () => prefillPositionForm({}));
-    $('#btnCancelPos').addEventListener('click', () => { $('#posFormWrap').hidden = true; });
+    // Live portfolio controls & form
+    $('#btnRefreshPos').addEventListener('click', () => {
+      refreshPortfolioQuotes({ silent: false });
+    });
+    $('#btnSyncServerPos').addEventListener('click', async () => {
+      const ok = await loadServerPositions(true);
+      renderLocalPositions();
+      if (ok) {
+        toast(`已重新载入云端同步持仓（${STATE.positions.length} 只）`);
+        refreshPortfolioQuotes({ silent: true });
+      } else {
+        toast('未检测到云端持仓快照文件');
+      }
+    });
+    $('#btnAddPos').addEventListener('click', () => prefillPositionForm({}, -1));
+    $('#btnCancelPos').addEventListener('click', () => {
+      STATE.editingPosIdx = -1;
+      $('#posFormWrap').hidden = true;
+    });
     $('#btnSavePos').addEventListener('click', () => {
       const code = ($('#pfCode').value || '').trim();
       const cost = Number($('#pfCost').value);
@@ -1494,26 +1922,56 @@
         toast('请填写有效的 6 位代码、成本价与股数');
         return;
       }
-      STATE.positions.unshift({
+      const dateStr = $('#pfDate').value || localTodayStr();
+      const todayStr = localTodayStr();
+      const availRaw = $('#pfAvail') ? $('#pfAvail').value.trim() : '';
+      const availVal = availRaw !== ''
+        ? Math.max(0, Math.min(shares, Number(availRaw)))
+        : (dateStr === todayStr ? 0 : shares);
+      const nextDay = (() => {
+        if (dateStr !== todayStr || availVal > 0) return dateStr;
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + 1);
+        const pad = (x) => String(x).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      })();
+
+      const prevItem = STATE.editingPosIdx >= 0 ? STATE.positions[STATE.editingPosIdx] : null;
+      const entry = normalizePosItem({
+        id: prevItem ? prevItem.id : `${code}-${dateStr.replace(/-/g, '')}`,
         code,
-        name: ($('#pfName').value || '').trim() || code,
+        name: ($('#pfName').value || '').trim() || (prevItem && prevItem.name) || code,
         cost,
         shares,
+        available_shares: availVal,
         tp: Number($('#pfTp').value) || null,
         sl: Number($('#pfSl').value) || null,
-        date: $('#pfDate').value || new Date().toISOString().slice(0, 10),
+        date: dateStr,
+        sellable_date: nextDay,
+        highest_price_since_entry: prevItem ? Math.max(prevItem.highest_price_since_entry || cost, cost) : cost,
         note: ($('#pfNote').value || '').trim(),
       });
-      saveLocalPositions();
+
+      if (STATE.editingPosIdx >= 0 && STATE.editingPosIdx < STATE.positions.length) {
+        STATE.positions[STATE.editingPosIdx] = entry;
+        toast(`已更新持仓 ${entry.name} (${code})`);
+      } else {
+        STATE.positions.unshift(entry);
+        toast(`已记录持仓 ${entry.name} (${code})`);
+      }
+      STATE.editingPosIdx = -1;
+      saveLocalPositions(true);
       $('#posFormWrap').hidden = true;
       renderLocalPositions();
-      toast(`已记录持仓 ${code}`);
+      if (!STATE.posLiveQuotes[code]) {
+        refreshPortfolioQuotes({ silent: true });
+      }
     });
     $('#btnExportPos').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(STATE.positions, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `a-share-positions-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `a-share-positions-${localTodayStr()}.json`;
       a.click();
     });
     $('#btnImportPos').addEventListener('click', () => $('#importPosFile').click());
@@ -1521,12 +1979,14 @@
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
-        const arr = JSON.parse(await f.text());
-        if (!Array.isArray(arr)) throw new Error('JSON 必须是数组');
-        STATE.positions = arr;
-        saveLocalPositions();
+        const parsed = JSON.parse(await f.text());
+        const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.positions) ? parsed.positions : null);
+        if (!arr) throw new Error('JSON 必须是数组或包含 positions 数组');
+        STATE.positions = arr.filter((x) => !x.status || x.status === 'open').map(normalizePosItem);
+        saveLocalPositions(true);
         renderLocalPositions();
-        toast(`已导入 ${arr.length} 条持仓记录`);
+        toast(`已导入 ${STATE.positions.length} 条持仓记录`);
+        refreshPortfolioQuotes({ silent: true });
       } catch (err) {
         toast('导入失败：' + err.message);
       }
@@ -1550,7 +2010,11 @@
     loadLocalPositions();
     bindGlobalEvents();
     try {
-      STATE.index = await fetchJson('data/index.json');
+      const [idx] = await Promise.all([
+        fetchJson('data/index.json'),
+        loadServerPositions(false),
+      ]);
+      STATE.index = idx;
       renderHeaderMarket();
     } catch (err) {
       $('#dayContent').innerHTML = `<div class="card"><p class="up">无法加载看板索引 data/index.json：${esc(err.message)}。请先运行 publish_web.py 生成数据并使用 HTTP 服务打开。</p></div>`;

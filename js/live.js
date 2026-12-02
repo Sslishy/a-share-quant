@@ -4,16 +4,22 @@
 
   let cbSeq = 1;
 
+  function isEtfCode(code) {
+    const c = String(code || '').trim();
+    return c.startsWith('1') || c.startsWith('5');
+  }
+
   function toSecid(code) {
     const c = String(code || '').trim();
-    const market = (c.startsWith('6') || c.startsWith('9')) ? '1' : '0';
-    return `${market}.${c}`;
+    const isSh = c.startsWith('6') || c.startsWith('5') || (c.startsWith('9') && !c.startsWith('92'));
+    return `${isSh ? '1' : '0'}.${c}`;
   }
 
   function toSymbol(code) {
     const c = String(code || '').trim();
-    if (c.startsWith('6') || c.startsWith('9')) return 'sh' + c;
-    if (c.startsWith('0') || c.startsWith('2') || c.startsWith('3')) return 'sz' + c;
+    if (/^(sh|sz|bj)\d{6}$/i.test(c)) return c.toLowerCase();
+    if (c.startsWith('6') || c.startsWith('5') || (c.startsWith('9') && !c.startsWith('92'))) return 'sh' + c;
+    if (c.startsWith('0') || c.startsWith('1') || c.startsWith('2') || c.startsWith('3')) return 'sz' + c;
     return 'bj' + c;
   }
 
@@ -234,12 +240,14 @@
 
   async function fetchLiveQuoteAndFlow(code) {
     const secid = toSecid(code);
-    const fields = 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197';
+    const fields = 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f59,f60,f116,f117,f137,f138,f139,f140,f141,f142,f143,f144,f145,f146,f147,f148,f149,f162,f167,f168,f170,f193,f194,f195,f196,f197';
     for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
       try {
         const payload = await emRequest(`https://${host}/api/qt/stock/get`, { secid, fields }, 5500);
         const d = payload && payload.data;
         if (!d || !num(d.f43)) continue;
+        const dec = Math.max(1, Math.min(4, Math.round(num(d.f59, isEtfCode(code) ? 3 : 2))));
+        const pxScale = Math.pow(10, dec);
         const toWan = (k) => round(num(d[k]) / 10000, 2);
         const superIn = toWan('f138'), superOut = toWan('f139'), superNet = toWan('f140');
         const largeIn = toWan('f141'), largeOut = toWan('f142'), largeNet = toWan('f143');
@@ -248,11 +256,11 @@
         return {
           code: String(d.f57 || code),
           name: String(d.f58 || code),
-          price: round(num(d.f43) / 100, 3),
-          high: round(num(d.f44) / 100, 3),
-          low: round(num(d.f45) / 100, 3),
-          open: round(num(d.f46) / 100, 3),
-          pre_close: round(num(d.f60) / 100, 3),
+          price: round(num(d.f43) / pxScale, 3),
+          high: round(num(d.f44) / pxScale, 3),
+          low: round(num(d.f45) / pxScale, 3),
+          open: round(num(d.f46) / pxScale, 3),
+          pre_close: round(num(d.f60) / pxScale, 3),
           volume_lots: round(num(d.f47), 1),
           amount_wan: round(num(d.f48) / 10000, 2),
           volume_ratio: round(num(d.f50) / 100, 2),
@@ -686,8 +694,127 @@
     return base;
   }
 
+  function parseTencentQtRaw(raw, codeFallback) {
+    const parts = String(raw || '').split('~');
+    if (parts.length < 36 || !num(parts[3])) return null;
+    const price = round(num(parts[3]), 3);
+    const preClose = round(num(parts[4]), 3);
+    const pctChg = parts[32] !== '' && parts[32] != null
+      ? round(num(parts[32]), 2)
+      : (preClose > 0 ? round((price / preClose - 1) * 100, 2) : 0);
+    return {
+      code: String(parts[2] || codeFallback || '').trim(),
+      name: parts[1] || String(codeFallback || ''),
+      price,
+      pre_close: preClose,
+      open: round(num(parts[5]), 3),
+      high: round(num(parts[33]), 3),
+      low: round(num(parts[34]), 3),
+      pct_chg: pctChg,
+      volume_lots: round(num(parts[36]), 1),
+      amount_wan: round(num(parts[37]), 2),
+      turnover_pct: round(num(parts[38]), 2),
+      quote_time: parts[30] || '',
+    };
+  }
+
+  function loadTencentBatchScript(symbols, timeoutMs = 7000) {
+    return new Promise((resolve, reject) => {
+      if (!symbols.length) {
+        resolve({});
+        return;
+      }
+      const script = document.createElement('script');
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('批量行情请求超时'));
+      }, timeoutMs);
+
+      script.onload = () => {
+        const out = {};
+        symbols.forEach((sym) => {
+          const vKey = `v_${sym}`;
+          if (global[vKey] !== undefined) {
+            out[sym] = global[vKey];
+            try { delete global[vKey]; } catch (_) { global[vKey] = undefined; }
+          }
+        });
+        cleanup();
+        resolve(out);
+      };
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('批量行情接口加载失败'));
+      };
+      script.src = `https://qt.gtimg.cn/q=${symbols.join(',')}&_t=${Date.now()}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function fetchBatchQuotes(codes, opts = {}) {
+    const cleanCodes = Array.from(new Set((codes || []).map((c) => String(c || '').trim()).filter(Boolean)));
+    const includeIndices = opts.includeIndices !== false;
+    const symMap = {};
+    const symbols = [];
+    cleanCodes.forEach((c) => {
+      const sym = toSymbol(c);
+      symMap[sym] = c;
+      if (!symbols.includes(sym)) symbols.push(sym);
+    });
+    if (includeIndices) {
+      ['sh000001', 'sz399001'].forEach((idxSym) => {
+        if (!symbols.includes(idxSym)) symbols.push(idxSym);
+      });
+    }
+
+    const quotes = {};
+    const indices = {};
+
+    try {
+      const rawMap = await loadTencentBatchScript(symbols, 7500);
+      Object.entries(rawMap).forEach(([sym, raw]) => {
+        const parsed = parseTencentQtRaw(raw, symMap[sym] || sym.slice(2));
+        if (!parsed) return;
+        if (sym === 'sh000001' || sym === 'sz399001') {
+          indices[sym] = parsed;
+        }
+        if (symMap[sym]) {
+          quotes[symMap[sym]] = parsed;
+        }
+      });
+    } catch (_) {
+      // Fall through to individual fallback below
+    }
+
+    // Fallback for any code not resolved in batch
+    const missing = cleanCodes.filter((c) => !quotes[c]);
+    if (missing.length) {
+      const resList = await Promise.allSettled(missing.map((c) => fetchLiveQuoteAndFlow(c)));
+      resList.forEach((res, i) => {
+        if (res.status === 'fulfilled' && res.value && res.value.price > 0) {
+          quotes[missing[i]] = res.value;
+        }
+      });
+    }
+
+    const now = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    const updated_at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    return { quotes, indices, updated_at };
+  }
+
   global.QuantLive = {
     refreshStockLive,
+    fetchBatchQuotes,
+    fetchLiveQuoteAndFlow,
+    isEtfCode,
     toSecid,
     toSymbol,
   };
