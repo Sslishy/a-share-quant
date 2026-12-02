@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <title>A股量化选股看板 · 早盘双模埋伏 / 尾盘蓄势 / 资金流 / 主力成本</title>
-<link rel="stylesheet" href="css/style.css?v=20261202-1">
+<link rel="stylesheet" href="css/style.css?v=20261202-2">
 </head>
 <body>
 <header class="site-header">
@@ -149,6 +149,8 @@
           <label>可用股数<input type="number" id="pfAvail" step="100" placeholder="留空按T+1自动"></label>
           <label>止盈价<input type="number" id="pfTp" step="0.001" placeholder="29.51"></label>
           <label>止损价<input type="number" id="pfSl" step="0.001" placeholder="24.16"></label>
+          <label>回撤卖点(%)<input type="number" id="pfDd" step="0.5" min="1" max="15" placeholder="如 4.0"></label>
+          <label>回撤启动浮盈(%)<input type="number" id="pfTrig" step="1" min="2" max="30" placeholder="默认 8"></label>
           <label>买入日<input type="date" id="pfDate"></label>
           <label>备注<input type="text" id="pfNote" placeholder="选填"></label>
         </div>
@@ -174,6 +176,6 @@
 
 <script src="js/live.js?v=20261202-1"></script>
 <script src="js/charts.js?v=20261130-3"></script>
-<script src="js/app.js?v=20261202-1"></script>
+<script src="js/app.js?v=20261202-2"></script>
 </body>
 </html>

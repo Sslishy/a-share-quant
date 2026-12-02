@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02 14:32:05",
-  "synced_at": "2026-12-02 13:36",
+  "generated_at": "2026-12-02 14:49:03",
+  "synced_at": "2026-12-02 14:44",
   "open_count": 7,
   "positions": [
     {
@@ -17,18 +17,20 @@
       "sellable_date": "2026-12-03",
       "tp": 29.51,
       "sl": 24.16,
-      "highest_price_since_entry": 26.99,
+      "atr14_at_entry": 1.45,
+      "breakeven_trigger_pct": 5.0,
+      "highest_price_since_entry": 27.1,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-12-02 早盘量化选股 Top1（v1.4.0），按持仓截图同步 300 股 @ 25.817（T+1锁定，明日可卖）",
+      "trailing_stop_drawdown_pct": 4.0,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-12-02 早盘量化选股 Top1（v1.4.0），300 股 @ 25.817（T+1锁定，明日可卖）；ATR 5.6% 匹配 4.0% 移动回撤",
       "quote": {
-        "price": 26.84,
+        "price": 26.63,
         "pre_close": 25.2,
         "open": 25.56,
         "high": 27.1,
         "low": 25.38,
-        "pct_chg": 6.51
+        "pct_chg": 5.67
       }
     },
     {
@@ -45,18 +47,20 @@
       "sellable_date": "2026-12-03",
       "tp": 69.58,
       "sl": 56.42,
-      "highest_price_since_entry": 63.24,
+      "atr14_at_entry": 3.552,
+      "breakeven_trigger_pct": 5.0,
+      "highest_price_since_entry": 63.7,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-12-02 按持仓截图同步 100 股 @ 60.341（T+1锁定，明日可卖），按 ATR14 量化风控设定止盈止损",
+      "trailing_stop_drawdown_pct": 4.5,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-12-02 同步 100 股 @ 60.341（T+1锁定，明日可卖）；ATR 5.9% 匹配 4.5% 移动回撤",
       "quote": {
-        "price": 63.0,
+        "price": 62.41,
         "pre_close": 59.52,
         "open": 60.31,
         "high": 63.7,
         "low": 59.71,
-        "pct_chg": 5.85
+        "pct_chg": 4.86
       }
     },
     {
@@ -73,11 +77,13 @@
       "sellable_date": "2026-12-01",
       "tp": 10.93,
       "sl": 8.91,
+      "atr14_at_entry": 0.631,
+      "breakeven_trigger_pct": 5.0,
       "highest_price_since_entry": 11.24,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-11-30 早盘量化选股（v1.2.0），按持仓截图同步 700 股 @ 9.607（可卖，已突破原目标止盈 10.93）",
+      "trailing_stop_drawdown_pct": 4.5,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-11-30 早盘量化选股（v1.2.0），700 股 @ 9.607；浮盈超 15% 自动收紧回撤至 3.5%，封板不卖",
       "quote": {
         "price": 11.24,
         "pre_close": 10.22,
@@ -101,18 +107,20 @@
       "sellable_date": "2026-12-01",
       "tp": 11.67,
       "sl": 9.51,
+      "atr14_at_entry": 0.593,
+      "breakeven_trigger_pct": 5.0,
       "highest_price_since_entry": 10.92,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-11-30 早盘量化选股（v1.2.0），按持仓截图同步 600 股 @ 10.198（可卖）",
+      "trailing_stop_drawdown_pct": 4.0,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-11-30 早盘量化选股（v1.2.0），600 股 @ 10.198；已进保本护盘区，ATR 5.8% 匹配 4.0% 移动回撤",
       "quote": {
-        "price": 10.82,
+        "price": 10.78,
         "pre_close": 10.53,
         "open": 10.61,
         "high": 10.92,
         "low": 10.5,
-        "pct_chg": 2.75
+        "pct_chg": 2.37
       }
     },
     {
@@ -129,18 +137,20 @@
       "sellable_date": "2026-12-02",
       "tp": 21.56,
       "sl": 17.09,
+      "atr14_at_entry": 1.277,
+      "breakeven_trigger_pct": 5.0,
       "highest_price_since_entry": 19.54,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-12-01 赛马池 v1.3.0 选股，按持仓截图同步 300 股 @ 18.287（可卖）",
+      "trailing_stop_drawdown_pct": 5.0,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-12-01 赛马池 v1.3.0 选股，300 股 @ 18.287；高弹性 ATR 7.0% 匹配 5.0% 移动回撤防洗盘",
       "quote": {
-        "price": 19.28,
+        "price": 19.13,
         "pre_close": 18.16,
         "open": 18.49,
         "high": 19.54,
         "low": 18.38,
-        "pct_chg": 6.17
+        "pct_chg": 5.34
       }
     },
     {
@@ -157,18 +167,20 @@
       "sellable_date": "2026-12-01",
       "tp": 8.8,
       "sl": 7.9,
+      "atr14_at_entry": 0.336,
+      "breakeven_trigger_pct": 5.0,
       "highest_price_since_entry": 8.79,
       "trailing_stop_trigger_pct": 8.0,
-      "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "2026-11-30 尾盘蓄势量化选股，按持仓截图同步 700 股 @ 8.237（可卖）",
+      "trailing_stop_drawdown_pct": 3.5,
+      "synced_at": "2026-12-02 14:44",
+      "note": "2026-11-30 尾盘蓄势量化选股，700 股 @ 8.237；ATR 4.1% 匹配 3.5% 移动回撤，最低守 8.28 保本线",
       "quote": {
-        "price": 8.47,
+        "price": 8.44,
         "pre_close": 8.03,
         "open": 8.13,
         "high": 8.79,
         "low": 8.11,
-        "pct_chg": 5.48
+        "pct_chg": 5.11
       }
     },
     {
@@ -185,11 +197,13 @@
       "sellable_date": "2026-11-25",
       "tp": 0.898,
       "sl": 0.715,
+      "atr14_at_entry": 0.026,
+      "breakeven_trigger_pct": 5.0,
       "highest_price_since_entry": 0.831,
       "trailing_stop_trigger_pct": 8.0,
       "trailing_stop_drawdown_pct": 3.0,
-      "synced_at": "2026-12-02 13:36",
-      "note": "ETF持仓（159892 华夏恒生生物科技ETF），按 2026-12-02 截图同步 18100 份 @ 0.831（可卖）",
+      "synced_at": "2026-12-02 14:44",
+      "note": "ETF持仓（159892 华夏恒生生物科技ETF），18100 份 @ 0.831；低波 ATR 3.1% 匹配 3.0% 回撤，重点看 0.715 支撑",
       "quote": {
         "price": 0.741,
         "pre_close": 0.735,

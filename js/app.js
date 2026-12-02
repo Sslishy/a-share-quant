@@ -1258,9 +1258,11 @@
       sellable_date: sellableDate,
       tp: Number.isFinite(tp) && tp > 0 ? tp : null,
       sl: Number.isFinite(sl) && sl > 0 ? sl : null,
+      atr14_at_entry: Number(raw.atr14_at_entry) || 0,
+      breakeven_trigger_pct: Number(raw.breakeven_trigger_pct) || 5.0,
       highest_price_since_entry: Number(raw.highest_price_since_entry) || cost,
       trailing_stop_trigger_pct: Number(raw.trailing_stop_trigger_pct) || 8.0,
-      trailing_stop_drawdown_pct: Number(raw.trailing_stop_drawdown_pct) || 3.0,
+      trailing_stop_drawdown_pct: Number(raw.trailing_stop_drawdown_pct) || (code.startsWith('1') || code.startsWith('5') ? 3.0 : 4.0),
       synced_at: raw.synced_at || '',
       note: String(raw.note != null ? raw.note : (raw.notes || '')),
     };
@@ -1396,6 +1398,7 @@
     const cost = Number(p.cost) || 0;
     const tp = Number(p.tp) || 0;
     const sl = Number(p.sl) || 0;
+    const code = String(p.code || '');
     const isLockedT1 = (p.date === todayStr && Number(p.available_shares) === 0)
       || (Boolean(p.sellable_date) && todayStr < p.sellable_date);
     const canSell = !isLockedT1;
@@ -1403,74 +1406,140 @@
     const prevHigh = Number(p.highest_price_since_entry) || cost;
     const curHigh = Math.max(prevHigh, px, (q && q.high) || px);
     const maxGainPct = cost > 0 ? ((curHigh / cost) - 1) * 100 : 0;
-    const ddPct = curHigh > 0 ? (1 - px / curHigh) * 100 : 0;
+    const ddPct = curHigh > 0 ? Math.max(0, (1 - px / curHigh) * 100) : 0;
     const distTpPct = tp > 0 && px > 0 ? ((tp / px) - 1) * 100 : 999;
     const distSlPct = sl > 0 && px > 0 ? ((sl / px) - 1) * 100 : -999;
 
+    const breakevenTrigger = Number(p.breakeven_trigger_pct) || 5.0;
+    const breakevenPrice = cost * 1.005;
     const triggerPct = Number(p.trailing_stop_trigger_pct) || 8.0;
-    const trailDdPct = Number(p.trailing_stop_drawdown_pct) || 3.0;
+    const baseDd = Number(p.trailing_stop_drawdown_pct) || (isEtfItem(p) ? 3.0 : 4.0);
+    let effDd = baseDd;
+    if (maxGainPct >= 25.0) effDd = Math.max(2.5, Math.round((baseDd - 1.5) * 10) / 10);
+    else if (maxGainPct >= 15.0) effDd = Math.max(3.0, Math.round((baseDd - 1.0) * 10) / 10);
 
-    if (tp > 0 && px >= tp) {
-      return {
+    const trailStopPrice = curHigh * (1 - effDd / 100);
+    const trailActive = maxGainPct >= triggerPct;
+    const breakevenActive = maxGainPct >= breakevenTrigger;
+    const tightened = effDd < baseDd - 0.01;
+
+    const pctChg = q && q.pct_chg != null ? Number(q.pct_chg) : null;
+    const limitPct = (code.startsWith('300') || code.startsWith('301') || code.startsWith('688') || code.startsWith('689'))
+      ? 19.8
+      : ((code.startsWith('8') || code.startsWith('4') || code.startsWith('92')) ? 29.8 : 9.85);
+    const isLimitUpSealed = pctChg != null && pctChg >= limitPct && px >= ((q && q.high) || px) - 0.005;
+
+    const baseMeta = {
+      canSell,
+      curHigh,
+      maxGainPct,
+      ddPct,
+      baseDd,
+      effDd,
+      triggerPct,
+      breakevenTrigger,
+      breakevenPrice,
+      trailStopPrice,
+      trailActive,
+      breakevenActive,
+      tightened,
+      isLimitUpSealed,
+    };
+
+    if (isLimitUpSealed) {
+      return Object.assign(baseMeta, {
         isAlert: true,
-        canSell,
+        cls: 'pill-tp',
+        label: '🔥 封板不卖',
+        tip: `当前封板涨停 (+${pctChg.toFixed(2)}%)；次日起自最高点回撤 ${effDd.toFixed(1)}%（约 ${fmtPx(trailStopPrice, p)}）触发移动止盈`,
+      });
+    }
+    if (sl > 0 && px <= sl) {
+      return Object.assign(baseMeta, {
+        isAlert: true,
+        cls: 'pill-sl',
+        label: canSell ? '🛑 跌破止损' : '🔒 破止损(T+1)',
+        tip: `现价已跌破硬止损线 ${fmtPx(sl, p)}`,
+      });
+    }
+    if (canSell && trailActive && ddPct >= effDd) {
+      return Object.assign(baseMeta, {
+        isAlert: true,
+        cls: 'pill-hold',
+        label: '📉 回撤止盈',
+        tip: `最高浮盈 +${maxGainPct.toFixed(1)}% (${fmtPx(curHigh, p)})，现已回撤 ${ddPct.toFixed(2)}% ≥ 阈值 ${effDd.toFixed(1)}%`,
+      });
+    }
+    if (tp > 0 && px >= tp) {
+      return Object.assign(baseMeta, {
+        isAlert: true,
         cls: 'pill-tp',
         label: canSell ? '🎯 触及止盈' : '🔒 达止盈(T+1)',
         tip: `现价已触及目标止盈 ${fmtPx(tp, p)}`,
-      };
+      });
     }
-    if (sl > 0 && px <= sl) {
-      return {
+    if (canSell && breakevenActive && px <= breakevenPrice) {
+      return Object.assign(baseMeta, {
         isAlert: true,
-        canSell,
-        cls: 'pill-sl',
-        label: canSell ? '🛑 跌破止损' : '🔒 破止损(T+1)',
-        tip: `现价已跌破止损线 ${fmtPx(sl, p)}`,
-      };
-    }
-    if (canSell && maxGainPct >= triggerPct && ddPct >= trailDdPct) {
-      return {
-        isAlert: true,
-        canSell,
         cls: 'pill-hold',
-        label: '📉 移动止盈',
-        tip: `自高点 ${fmtPx(curHigh, p)} 回撤 ${ddPct.toFixed(1)}%`,
-      };
+        label: '🛡️ 破保本线',
+        tip: `曾最高浮盈 +${maxGainPct.toFixed(1)}%，现回落至保本保护线 ${fmtPx(breakevenPrice, p)}（成本+0.5%）`,
+      });
+    }
+    if (canSell && trailActive && ddPct >= effDd * 0.7) {
+      return Object.assign(baseMeta, {
+        isAlert: true,
+        cls: 'pill-hold',
+        label: '⚡ 逼近回撤',
+        tip: `自高点 ${fmtPx(curHigh, p)} 已回撤 ${ddPct.toFixed(2)}%，逼近移动止盈线 ${fmtPx(trailStopPrice, p)} (-${effDd.toFixed(1)}%)`,
+      });
+    }
+    if (canSell && breakevenActive && ddPct >= effDd * 0.85) {
+      return Object.assign(baseMeta, {
+        isAlert: true,
+        cls: 'pill-hold',
+        label: '⚠️ 冲高回落',
+        tip: `最高浮盈 +${maxGainPct.toFixed(1)}% (${fmtPx(curHigh, p)})，现已回撤 ${ddPct.toFixed(2)}%（ATR阈值 ${effDd.toFixed(1)}%），可关注锁盈或守保本线 ${fmtPx(breakevenPrice, p)}`,
+      });
     }
     if (tp > 0 && distTpPct <= 2.0) {
-      return {
+      return Object.assign(baseMeta, {
         isAlert: true,
-        canSell,
         cls: 'pill-hold',
         label: '⚡ 接近止盈',
         tip: `距目标止盈仅差 +${distTpPct.toFixed(1)}%`,
-      };
+      });
     }
     if (sl > 0 && distSlPct >= -2.0) {
-      return {
+      return Object.assign(baseMeta, {
         isAlert: true,
-        canSell,
         cls: 'pill-sl',
         label: '⚠️ 接近止损',
         tip: `距止损仅余 ${distSlPct.toFixed(1)}%`,
-      };
+      });
     }
     if (!canSell) {
-      return {
+      return Object.assign(baseMeta, {
         isAlert: false,
-        canSell,
         cls: 'pill-tail',
         label: '🔒 T+1锁定',
-        tip: `今日买入，${p.sellable_date || '次日'}起可卖`,
-      };
+        tip: `今日买入，${p.sellable_date || '次日'}起可卖；过 +${triggerPct}% 启动 -${effDd.toFixed(1)}% 回撤止盈`,
+      });
     }
-    return {
+    if (breakevenActive) {
+      return Object.assign(baseMeta, {
+        isAlert: false,
+        cls: 'pill-flow-ok',
+        label: '🛡️ 保本护盘',
+        tip: `曾浮盈 +${maxGainPct.toFixed(1)}%，保本线已上移至 ${fmtPx(breakevenPrice, p)}；过 +${triggerPct}% 启动 -${effDd.toFixed(1)}% 回撤止盈`,
+      });
+    }
+    return Object.assign(baseMeta, {
       isAlert: false,
-      canSell,
       cls: 'pill-neutral',
       label: '✅ 持有观察',
-      tip: '价格处于止损与止盈安全区间内',
-    };
+      tip: `硬止损 ${sl ? fmtPx(sl, p) : '-'}；过 +${breakevenTrigger}% 保本，过 +${triggerPct}% 启动 -${effDd.toFixed(1)}% 回撤止盈`,
+    });
   }
 
   function prefillPositionForm(d, editIdx = -1) {
@@ -1485,6 +1554,12 @@
     }
     $('#pfTp').value = d.tp != null ? d.tp : '';
     $('#pfSl').value = d.sl != null ? d.sl : '';
+    if ($('#pfDd')) {
+      $('#pfDd').value = d.trailing_stop_drawdown_pct != null ? d.trailing_stop_drawdown_pct : (isEtfItem(d) ? 3.0 : 4.0);
+    }
+    if ($('#pfTrig')) {
+      $('#pfTrig').value = d.trailing_stop_trigger_pct != null ? d.trailing_stop_trigger_pct : 8;
+    }
     $('#pfDate').value = d.date || localTodayStr();
     $('#pfNote').value = d.note || '';
     $('#btnSavePos').textContent = editIdx >= 0 ? '保存修改' : '保存持仓';
@@ -1557,6 +1632,28 @@
       const avail = !mon.canSell ? 0 : (p.available_shares != null ? Number(p.available_shares) : shares);
       const etfTag = isEtfItem(p) ? ' <span class="pill-tag pill-tail" style="padding:1px 4px;font-size:10px">ETF</span>' : '';
 
+      // Dynamic drawdown cell HTML
+      const ddRatio = mon.effDd > 0 ? Math.min(100, (mon.ddPct / mon.effDd) * 100) : 0;
+      const meterCls = ddRatio >= 95 ? 'hot' : (ddRatio >= 70 ? 'warn' : '');
+      const ddTxtCls = mon.maxGainPct > 0 && ddRatio >= 85 ? 'up' : (mon.maxGainPct > 0 && ddRatio >= 65 ? 'gold' : 'muted');
+      let ddSubHtml = '';
+      if (mon.trailActive) {
+        ddSubHtml = `<div class="hint num" style="margin:0;font-size:11px">卖线 <b>${fmtPx(mon.trailStopPrice, p)}</b> (-${mon.effDd.toFixed(1)}%${mon.tightened ? '收紧' : ''})</div>`;
+      } else if (mon.breakevenActive) {
+        ddSubHtml = `<div class="hint num" style="margin:0;font-size:11px">保本 <b>${fmtPx(mon.breakevenPrice, p)}</b> · 阈 -${mon.effDd.toFixed(1)}%</div>`;
+      } else if (pnlPct < 0) {
+        ddSubHtml = `<div class="hint num" style="margin:0;font-size:11px">看止损 ${p.sl ? fmtPx(p.sl, p) : '-'} · 阈 -${mon.effDd.toFixed(1)}%</div>`;
+      } else {
+        ddSubHtml = `<div class="hint num" style="margin:0;font-size:11px">过+${mon.triggerPct}%启 -${mon.effDd.toFixed(1)}%</div>`;
+      }
+      const ddCellHtml = `
+        <td class="num" title="${esc(mon.tip)}">
+          <div>高 <b>${fmtPx(mon.curHigh, p)}</b> · <span class="${ddTxtCls}">回 ${mon.ddPct.toFixed(1)}%</span></div>
+          ${mon.maxGainPct > 0 ? `<div class="dd-meter"><i class="${meterCls}" style="width:${ddRatio.toFixed(0)}%"></i></div>` : ''}
+          ${ddSubHtml}
+        </td>
+      `;
+
       return `
         <tr>
           <td>
@@ -1583,6 +1680,7 @@
             <b>${fmtYuan(pnl, true)}</b>
             <div style="font-size:11px">${fmtPct(pnlPct)}</div>
           </td>
+          ${ddCellHtml}
           <td class="num">
             <span class="up">${p.tp ? fmtPx(p.tp, p) : '-'}</span> / <span class="down">${p.sl ? fmtPx(p.sl, p) : '-'}</span>
           </td>
@@ -1652,6 +1750,9 @@
           <div class="s">今日 T+1 锁定 <b>${lockedCount}</b> 只 · 可卖 <b>${STATE.positions.length - lockedCount}</b> 只</div>
         </div>
       </div>
+      <div class="pos-rule-strip">
+        📐 <b>动态回撤风控纪律</b>：按个股日均波幅 <b>ATR%</b> 设定专属回撤卖点（3.0%~5.0%）｜浮盈 <b>≥5%</b> 启保本线（成本+0.5%）｜浮盈 <b>≥8%</b> 启移动回撤止盈｜浮盈 <b>≥15%</b> 回撤自动收紧 <b>1%</b>｜<b>涨停封板不卖</b>（悬停可看详情，点「改」可自定义）
+      </div>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
@@ -1662,6 +1763,7 @@
               <th class="num">市值(元)</th>
               <th class="num">当日盈亏</th>
               <th class="num">累计盈亏</th>
+              <th class="num">最高 / 回撤风控</th>
               <th class="num">止盈 / 止损</th>
               <th>监控状态</th>
               <th>操作</th>
@@ -1937,6 +2039,8 @@
       })();
 
       const prevItem = STATE.editingPosIdx >= 0 ? STATE.positions[STATE.editingPosIdx] : null;
+      const ddVal = $('#pfDd') ? Number($('#pfDd').value) : 0;
+      const trigVal = $('#pfTrig') ? Number($('#pfTrig').value) : 0;
       const entry = normalizePosItem({
         id: prevItem ? prevItem.id : `${code}-${dateStr.replace(/-/g, '')}`,
         code,
@@ -1946,6 +2050,10 @@
         available_shares: availVal,
         tp: Number($('#pfTp').value) || null,
         sl: Number($('#pfSl').value) || null,
+        atr14_at_entry: prevItem ? prevItem.atr14_at_entry : 0,
+        breakeven_trigger_pct: prevItem ? prevItem.breakeven_trigger_pct : 5.0,
+        trailing_stop_trigger_pct: trigVal > 0 ? trigVal : (prevItem ? prevItem.trailing_stop_trigger_pct : 8.0),
+        trailing_stop_drawdown_pct: ddVal > 0 ? ddVal : (prevItem ? prevItem.trailing_stop_drawdown_pct : (code.startsWith('1') || code.startsWith('5') ? 3.0 : 4.0)),
         date: dateStr,
         sellable_date: nextDay,
         highest_price_since_entry: prevItem ? Math.max(prevItem.highest_price_since_entry || cost, cost) : cost,
