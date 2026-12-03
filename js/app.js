@@ -38,8 +38,9 @@
     breakout_position: '突破/埋伏',
     rsi_health: 'RSI健康',
     volatility_quality: '波动排雷',
-    box_breakout_coil: '箱体蓄势',
-    elasticity_atr_cap: '股性弹性',
+    box_breakout_coil: '中枢蓄势',
+    elasticity_atr_cap: '市值弹性',
+    stealth_main_inflow: '主力暗吸',
     tail_coil_strength: '尾盘承接',
     mild_launch_momentum: '温和启动',
     trend_ma_alignment: '均线共振',
@@ -569,12 +570,13 @@
       if ((sf === 'all' || sf === 'tail') && tList.length) {
         html += `
           <div class="section-header">
-            <h2>🌇 尾盘多头蓄势精选</h2>
+            <h2>🌇 尾盘主力暗吸与中枢潜伏精选</h2>
             <span class="pill-tag pill-tail">14:30 尾盘潜伏 · Top ${tList.length}</span>
           </div>
           <div class="picks-grid">
             ${tList.map((p, i) => renderPickCard(p, i + 1, 'tail')).join('')}
           </div>
+          ${day.tail_version_arena ? renderArenaComparison({ version_arena: day.tail_version_arena }) : ''}
         `;
       }
     }
@@ -1850,10 +1852,9 @@
       </div>
     `).join('');
 
-    const arenaBoard = rv.arena_leaderboard || [];
-    let arenaHtml = '';
-    if (arenaBoard.length) {
-      const aRows = arenaBoard.slice().reverse().map((v) => {
+    const renderVerBoard = (board, titleText) => {
+      if (!board || !board.length) return '';
+      const aRows = board.slice().reverse().map((v) => {
         const stBadge = v.status === 'champion'
           ? '<span class="pill-tag pill-tp">👑 主战冠军</span>'
           : (v.status === 'eliminated'
@@ -1861,11 +1862,12 @@
             : '<span class="pill-tag pill-tail">🏇 活跃赛马</span>');
         const pros = (v.strengths || []).slice(0, 2).join('；') || '-';
         const cons = ((v.eliminated_flaws && v.eliminated_flaws.length) ? v.eliminated_flaws : (v.known_flaws || [])).slice(0, 2).join('；') || '-';
+        const ambExtra = v.ambush_count != null ? ` <small class="muted">(🎯${v.ambush_count})</small>` : '';
         return `
           <tr>
             <td><b>v${esc(v.version)}</b><div class="hint" style="margin:1px 0 0;font-size:11px">${esc(v.label)}</div></td>
             <td>${stBadge}</td>
-            <td class="num">${v.filled || 0} <small class="muted">(🎯${v.ambush_count || 0})</small></td>
+            <td class="num">${v.filled || 0}${ambExtra}</td>
             <td class="num ${v.win_rate_pct >= 50 ? 'up' : 'muted'}"><b>${v.filled ? fmtNum(v.win_rate_pct, 1) + '%' : '-'}</b></td>
             <td class="num ${clsSign(v.avg_ret_pct)}"><b>${v.filled ? fmtPct(v.avg_ret_pct) : '-'}</b></td>
             <td class="num ${clsSign(v.sum_ret_pct)}">${v.filled ? fmtPct(v.sum_ret_pct) : '-'}</td>
@@ -1874,11 +1876,11 @@
           </tr>
         `;
       }).join('');
-      arenaHtml = `
+      return `
         <div class="card">
           <div class="card-head">
-            <h3>🏆 多版本公式同台赛马池 &amp; 优胜劣汰追踪</h3>
-            <span class="hint" style="margin:0">每周复盘自动横向对比各版本实盘表现 · 取优合成新版本 · 淘汰落后版本与缺陷参数</span>
+            <h3>${titleText}</h3>
+            <span class="hint" style="margin:0">每周复盘横向对比实盘表现 · 取优合成新版本 · 淘汰落后版本与缺陷参数</span>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -1899,7 +1901,10 @@
           </div>
         </div>
       `;
-    }
+    };
+
+    const arenaHtml = renderVerBoard(rv.arena_leaderboard || [], '🌅 早盘多版本赛马池 &amp; 优胜劣汰追踪')
+      + renderVerBoard(rv.tail_arena_leaderboard || [], '🌇 尾盘多版本赛马池 &amp; 优胜劣汰追踪');
 
     $('#reviewsBox').innerHTML = `
       ${arenaHtml}
