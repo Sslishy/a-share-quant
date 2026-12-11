@@ -228,7 +228,8 @@
     const mv = fm.morning ? `早盘 v${fm.morning.version}` : '';
     const tv = fm.tail ? `尾盘 v${fm.tail.version}` : '';
     $('#headerVersion').textContent = [mv, tv].filter(Boolean).join(' · ') || '双擎引擎';
-    $('#histCount').textContent = String((idx.history || []).length);
+    const rollingInfo = getRollingHistoryContext(idx);
+    $('#histCount').textContent = String(rollingInfo.twoWeekRows.length);
 
     // Populate stock selector dropdown
     const sel = $('#stockSelect');
@@ -1114,18 +1115,72 @@
     }
   }
 
-  // ==================== TAB 3: HISTORY ====================
-  function renderHistory() {
-    const idx = STATE.index;
-    if (!idx) return;
-    const stAll = (idx.stats && idx.stats.all) || {};
-    const stM = (idx.stats && idx.stats.morning) || {};
-    const stA = (idx.stats && idx.stats.ambush) || {};
-    const stT = (idx.stats && idx.stats.tail) || {};
+  // ==================== TAB 3: HISTORY (ROLLING 2-WEEK WINDOW: LAST WEEK + THIS WEEK) ====================
+  function getRollingHistoryContext(idx) {
+    const allRows = (idx && idx.history) || [];
+    // Compute live Asia/Shanghai (UTC+8) Monday bounds so the window auto-rolls every Monday 00:00
+    const now = new Date();
+    const shMs = now.getTime() + (now.getTimezoneOffset() + 480) * 60000;
+    const sh = new Date(shMs);
+    const dayOffset = (sh.getDay() + 6) % 7; // 0=Mon .. 6=Sun
+    const thisMonDate = new Date(sh.getFullYear(), sh.getMonth(), sh.getDate() - dayOffset);
+    const lastMonDate = new Date(thisMonDate.getFullYear(), thisMonDate.getMonth(), thisMonDate.getDate() - 7);
+    const lastSunDate = new Date(thisMonDate.getFullYear(), thisMonDate.getMonth(), thisMonDate.getDate() - 1);
+    const thisSunDate = new Date(thisMonDate.getFullYear(), thisMonDate.getMonth(), thisMonDate.getDate() + 6);
+    const fmt = (d) => {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
+
+    let win = {
+      start_date: fmt(lastMonDate),
+      end_date: fmt(thisSunDate),
+      last_week_start: fmt(lastMonDate),
+      last_week_end: fmt(lastSunDate),
+      this_week_start: fmt(thisMonDate),
+      this_week_end: fmt(thisSunDate),
+    };
+
+    let twoWeekRows = allRows.filter((r) => r.date >= win.start_date && r.date <= win.end_date);
+    if (!twoWeekRows.length && idx && idx.rolling_window && idx.rolling_window.start_date) {
+      win = idx.rolling_window;
+      twoWeekRows = allRows.filter((r) => r.date >= win.start_date && r.date <= win.end_date);
+    }
+    return { win, twoWeekRows };
+  }
+
+  function calcHistoryStats(items) {
+    const filled = items.filter((x) => x.sim && x.sim.filled);
+    const wins = filled.filter((x) => Number(x.sim.net_ret_pct) > 0);
+    const tpCnt = filled.filter((x) => x.sim.status === 'TAKE_PROFIT').length;
+    const slCnt = filled.filter((x) => x.sim.status === 'STOP_LOSS').length;
+    const sumRet = filled.reduce((acc, x) => acc + Number(x.sim.net_ret_pct || 0), 0);
+    const avgRet = filled.length ? sumRet / filled.length : 0;
+    return {
+      total: items.length,
+      filled: filled.length,
+      wins: wins.length,
+      win_rate_pct: filled.length ? Number(((wins.length / filled.length) * 100).toFixed(1)) : 0,
+      tp_count: tpCnt,
+      sl_count: slCnt,
+      holding_count: filled.length - tpCnt - slCnt,
+      avg_ret_pct: Number(avgRet.toFixed(2)),
+      sum_ret_pct: Number(sumRet.toFixed(2)),
+    };
+  }
+
+  function renderHistoryKpisForScope(scopeRows, scopeLabel) {
+    const stAll = calcHistoryStats(scopeRows);
+    const morningRows = scopeRows.filter((x) => x.session === 'morning');
+    const ambushRows = morningRows.filter((x) => x.is_ambush || x.setup_type === 'ambush');
+    const tailRows = scopeRows.filter((x) => x.session === 'tail');
+    const stM = calcHistoryStats(morningRows);
+    const stA = calcHistoryStats(ambushRows);
+    const stT = calcHistoryStats(tailRows);
 
     $('#historyKpis').innerHTML = `
       <div class="kpi-card">
-        <div class="k">累计选股（早盘 / 尾盘）</div>
+        <div class="k">${esc(scopeLabel)}选股（早盘 / 尾盘）</div>
         <div class="v num">${stAll.total || 0}</div>
         <div class="s">早盘 ${stM.total || 0} 只（🎯埋伏 ${stA.total || 0}）· 尾盘 ${stT.total || 0} 只</div>
       </div>
@@ -1150,19 +1205,43 @@
         <div class="s">等权累计贡献 ${fmtPct(stAll.sum_ret_pct)}</div>
       </div>
     `;
+  }
 
+  function renderHistory() {
+    const idx = STATE.index;
+    if (!idx) return;
     filterAndRenderHistoryTable();
   }
 
   function filterAndRenderHistoryTable() {
     const idx = STATE.index;
     if (!idx) return;
+    const { win, twoWeekRows } = getRollingHistoryContext(idx);
+    $('#histCount').textContent = String(twoWeekRows.length);
+    const rangeEl = $('#histWeekRange');
+    if (rangeEl) {
+      const shortD = (s) => (s && s.length >= 10 ? s.slice(5) : s);
+      rangeEl.textContent = `（上周 ${shortD(win.last_week_start)}~${shortD(win.last_week_end)} · 本周 ${shortD(win.this_week_start)}~${shortD(win.this_week_end)}）`;
+    }
+
+    const weekScope = $('#histWeek') ? $('#histWeek').value : 'rolling_2w';
+    let scopedRows = twoWeekRows;
+    let scopeLabel = '近两周';
+    if (weekScope === 'this_week') {
+      scopedRows = twoWeekRows.filter((r) => r.date >= win.this_week_start && r.date <= win.this_week_end);
+      scopeLabel = '本周';
+    } else if (weekScope === 'last_week') {
+      scopedRows = twoWeekRows.filter((r) => r.date >= win.last_week_start && r.date <= win.last_week_end);
+      scopeLabel = '上周';
+    }
+    renderHistoryKpisForScope(scopedRows, scopeLabel);
+
     const kw = ($('#histSearch').value || '').trim().toLowerCase();
     const sess = $('#histSession').value;
     const setupSel = $('#histSetup') ? $('#histSetup').value : 'all';
     const status = $('#histStatus').value;
 
-    const rows = (idx.history || []).filter((r) => {
+    const rows = scopedRows.filter((r) => {
       if (sess !== 'all' && r.session !== sess) return false;
       if (setupSel !== 'all') {
         if (setupSel === 'ambush' && !(r.is_ambush || r.setup_type === 'ambush')) return false;
@@ -1179,12 +1258,16 @@
 
     $('#historyTbody').innerHTML = rows.map((r) => {
       const sim = r.sim || {};
+      const isThisWeek = r.date >= win.this_week_start;
+      const weekTag = isThisWeek
+        ? `<span class="pill-tag pill-morning" style="padding:1px 5px;font-size:10px;margin-left:4px">本周</span>`
+        : `<span class="pill-tag pill-neutral" style="padding:1px 5px;font-size:10px;margin-left:4px">上周</span>`;
       const okTag = (r.flow_status && r.flow_status.includes('达标'))
         ? ` <span class="pill-tag pill-flow-ok" style="padding:1px 4px;font-size:10px">达标</span>`
         : '';
       return `
         <tr>
-          <td class="num"><a href="#/day/${esc(r.date)}" class="link-stock" style="font-weight:500">${esc(r.date)}</a></td>
+          <td class="num"><a href="#/day/${esc(r.date)}" class="link-stock" style="font-weight:500">${esc(r.date)}</a>${weekTag}</td>
           <td>
             <span class="pill-tag ${r.session === 'morning' ? 'pill-morning' : 'pill-tail'}">${r.session === 'morning' ? '早盘' : '尾盘'}</span>
             ${setupBadgeHtml(r, r.session)}
@@ -1995,7 +2078,7 @@
     });
 
     // History filters
-    ['#histSearch', '#histSession', '#histSetup', '#histStatus'].forEach((sel) => {
+    ['#histSearch', '#histWeek', '#histSession', '#histSetup', '#histStatus'].forEach((sel) => {
       const el = $(sel);
       if (!el) return;
       el.addEventListener('input', filterAndRenderHistoryTable);

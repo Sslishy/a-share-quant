@@ -79,9 +79,14 @@
     <div class="kpi-grid" id="historyKpis"></div>
     <div class="card">
       <div class="card-head">
-        <h2>🗂 全量历史选股追踪</h2>
+        <h2>🗂 近两周滚动选股战绩<small id="histWeekRange" class="muted" style="font-size:12px;font-weight:500;margin-left:8px"></small></h2>
         <div class="filter-row">
           <input type="text" id="histSearch" placeholder="过滤代码或名称…">
+          <select id="histWeek">
+            <option value="rolling_2w">两周滚动 (上周+本周)</option>
+            <option value="this_week">仅看本周</option>
+            <option value="last_week">仅看上周</option>
+          </select>
           <select id="histSession">
             <option value="all">全部策略</option>
             <option value="morning">早盘动量</option>
@@ -176,6 +181,6 @@
 
 <script src="js/live.js?v=20261202-1"></script>
 <script src="js/charts.js?v=20261130-3"></script>
-<script src="js/app.js?v=20261203-1"></script>
+<script src="js/app.js?v=20261211-1"></script>
 </body>
 </html>
