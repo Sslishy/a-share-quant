@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 14:32:23",
+  "generated_at": "2026-12-11 15:32:35",
   "latest_date": "2026-12-11",
   "rolling_window": {
     "mode": "two_weeks_rolling",
@@ -16,35 +16,35 @@
     "sh000001": {
       "name": "上证指数",
       "code": "000001",
-      "price": 3630.84,
+      "price": 3629.1,
       "prev_close": 3652.71,
       "open": 3616.7,
-      "pct_chg": -0.6,
-      "quote_time": "20261211143112",
+      "pct_chg": -0.65,
+      "quote_time": "20261211153000",
       "quote_date": "2026-12-11"
     },
     "sz399001": {
       "name": "深证成指",
       "code": "399001",
-      "price": 10726.19,
+      "price": 10684.36,
       "prev_close": 10795.1,
       "open": 10571.95,
-      "pct_chg": -0.64,
-      "quote_time": "20261211143109",
+      "pct_chg": -1.03,
+      "quote_time": "20261211153012",
       "quote_date": "2026-12-11"
     }
   },
   "formulas": {
     "morning": {
-      "version": "1.6.0",
-      "updated_at": "2026-12-09",
+      "version": "1.7.0",
+      "updated_at": "2026-12-11",
       "weights": {
-        "opening_momentum": 0.2194,
-        "volume_surge": 0.214,
-        "trend_alignment": 0.1712,
-        "breakout_position": 0.1675,
-        "rsi_health": 0.1268,
-        "volatility_quality": 0.1011
+        "opening_momentum": 0.2163,
+        "volume_surge": 0.2153,
+        "trend_alignment": 0.169,
+        "breakout_position": 0.1718,
+        "rsi_health": 0.132,
+        "volatility_quality": 0.0956
       }
     },
     "tail": {
@@ -64,35 +64,35 @@
     "all": {
       "total": 58,
       "filled": 58,
-      "wins": 25,
-      "win_rate_pct": 43.1,
+      "wins": 24,
+      "win_rate_pct": 41.4,
       "tp_count": 10,
       "sl_count": 20,
       "holding_count": 28,
       "avg_ret_pct": -0.1,
-      "sum_ret_pct": -5.79
+      "sum_ret_pct": -5.8
     },
     "morning": {
       "total": 30,
       "filled": 30,
-      "wins": 14,
-      "win_rate_pct": 46.7,
+      "wins": 13,
+      "win_rate_pct": 43.3,
       "tp_count": 4,
       "sl_count": 10,
       "holding_count": 16,
-      "avg_ret_pct": 0.24,
-      "sum_ret_pct": 7.25
+      "avg_ret_pct": 0.3,
+      "sum_ret_pct": 8.93
     },
     "ambush": {
       "total": 9,
       "filled": 9,
-      "wins": 3,
-      "win_rate_pct": 33.3,
+      "wins": 2,
+      "win_rate_pct": 22.2,
       "tp_count": 1,
       "sl_count": 5,
       "holding_count": 3,
-      "avg_ret_pct": -0.92,
-      "sum_ret_pct": -8.29
+      "avg_ret_pct": -0.93,
+      "sum_ret_pct": -8.4
     },
     "tail": {
       "total": 28,
@@ -102,8 +102,8 @@
       "tp_count": 6,
       "sl_count": 10,
       "holding_count": 12,
-      "avg_ret_pct": -0.47,
-      "sum_ret_pct": -13.04
+      "avg_ret_pct": -0.53,
+      "sum_ret_pct": -14.73
     }
   },
   "days": [
@@ -125,7 +125,7 @@
           "score": 88.67,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": 1.69,
+          "ret": 1.86,
           "status": "HOLDING_T0"
         },
         {
@@ -134,7 +134,7 @@
           "score": 87.17,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·趋势接力",
-          "ret": -0.45,
+          "ret": 0.0,
           "status": "HOLDING_T0"
         },
         {
@@ -143,7 +143,7 @@
           "score": 81.57,
           "is_ambush": true,
           "setup_tag": "🎯 提前埋伏·主力底仓",
-          "ret": 4.39,
+          "ret": 6.14,
           "status": "HOLDING_T0"
         }
       ],
@@ -159,14 +159,14 @@
           "code": "002491",
           "name": "通鼎互联",
           "score": 81.72,
-          "ret": -0.07,
+          "ret": -0.15,
           "status": "HOLDING_T0"
         },
         {
           "code": "601126",
           "name": "四方股份",
           "score": 78.8,
-          "ret": 0.24,
+          "ret": -2.02,
           "status": "HOLDING_T0"
         }
       ]
@@ -189,7 +189,7 @@
           "score": 96.11,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体上沿",
-          "ret": -0.95,
+          "ret": -0.89,
           "status": "HOLDING"
         },
         {
@@ -198,7 +198,7 @@
           "score": 95.85,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": 3.2,
+          "ret": 3.32,
           "status": "HOLDING"
         },
         {
@@ -207,7 +207,7 @@
           "score": 93.88,
           "is_ambush": true,
           "setup_tag": "🎯 提前埋伏·主力底仓",
-          "ret": 0.75,
+          "ret": -0.29,
           "status": "HOLDING"
         }
       ],
@@ -216,21 +216,21 @@
           "code": "001399",
           "name": "惠科股份",
           "score": 95.91,
-          "ret": -0.41,
+          "ret": -1.07,
           "status": "HOLDING"
         },
         {
           "code": "002727",
           "name": "一心堂",
           "score": 93.03,
-          "ret": -1.58,
+          "ret": -2.01,
           "status": "HOLDING"
         },
         {
           "code": "000670",
           "name": "盈方微",
           "score": 91.4,
-          "ret": -2.52,
+          "ret": -2.36,
           "status": "HOLDING"
         }
       ]
@@ -253,7 +253,7 @@
           "score": 92.31,
           "is_ambush": true,
           "setup_tag": "🎯 提前埋伏·低位拐点",
-          "ret": -3.5,
+          "ret": -4.32,
           "status": "HOLDING"
         },
         {
@@ -262,7 +262,7 @@
           "score": 91.09,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·趋势接力",
-          "ret": 8.51,
+          "ret": 8.55,
           "status": "HOLDING"
         },
         {
@@ -271,7 +271,7 @@
           "score": 91.02,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": -4.29,
+          "ret": -4.33,
           "status": "HOLDING"
         }
       ],
@@ -280,7 +280,7 @@
           "code": "000837",
           "name": "秦川机床",
           "score": 94.43,
-          "ret": -1.15,
+          "ret": -1.05,
           "status": "HOLDING"
         },
         {
@@ -317,7 +317,7 @@
           "score": 97.81,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": 2.93,
+          "ret": 3.55,
           "status": "HOLDING"
         },
         {
@@ -344,14 +344,14 @@
           "code": "600313",
           "name": "农发种业",
           "score": 99.34,
-          "ret": 0.9,
+          "ret": 1.07,
           "status": "HOLDING"
         },
         {
           "code": "002756",
           "name": "永兴材料",
           "score": 92.09,
-          "ret": -0.4,
+          "ret": 0.63,
           "status": "HOLDING"
         },
         {
@@ -381,7 +381,7 @@
           "score": 96.28,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体上沿",
-          "ret": 3.78,
+          "ret": 3.92,
           "status": "HOLDING"
         },
         {
@@ -390,7 +390,7 @@
           "score": 96.05,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": 5.18,
+          "ret": 6.98,
           "status": "HOLDING"
         },
         {
@@ -408,7 +408,7 @@
           "code": "000690",
           "name": "宝新能源",
           "score": 96.44,
-          "ret": 0.89,
+          "ret": 0.72,
           "status": "HOLDING"
         },
         {
@@ -422,7 +422,7 @@
           "code": "600189",
           "name": "泉阳泉",
           "score": 89.01,
-          "ret": 1.4,
+          "ret": 1.85,
           "status": "HOLDING"
         }
       ]
@@ -445,7 +445,7 @@
           "score": 96.75,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体新高",
-          "ret": 0.73,
+          "ret": 0.01,
           "status": "HOLDING"
         },
         {
@@ -495,7 +495,7 @@
           "score": 94.03,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·趋势接力",
-          "ret": 4.94,
+          "ret": 4.69,
           "status": "HOLDING"
         },
         {
@@ -559,7 +559,7 @@
           "score": 95.92,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·箱体上沿",
-          "ret": -3.05,
+          "ret": -3.36,
           "status": "HOLDING"
         },
         {
@@ -700,7 +700,7 @@
           "score": 79.77,
           "is_ambush": false,
           "setup_tag": "🚀 主升突破·蓄势上攻",
-          "ret": -1.99,
+          "ret": -2.28,
           "status": "HOLDING"
         }
       ],
@@ -748,21 +748,21 @@
       "stop_loss_price": 33.13,
       "risk_reward_ratio": 2.76,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 37.05,
-      "live_pct_chg": 4.96,
+      "live_price": 37.67,
+      "live_pct_chg": 6.71,
       "main_net_today_wan": 9214.81,
       "main_net_5d_wan": -105563.52,
-      "main_cost_20d": 34.88,
-      "profit_ratio_pct": 69.6,
+      "main_cost_20d": 34.9,
+      "profit_ratio_pct": 74.3,
       "sim": {
         "filled": true,
         "entry_price": 35.44,
-        "exit_price": 37.05,
+        "exit_price": 37.67,
         "exit_date": "2026-12-11",
         "status": "HOLDING_T0",
         "status_cn": "当日建仓(T+0)",
-        "net_ret_pct": 4.39,
-        "mfe_pct": 5.39,
+        "net_ret_pct": 6.14,
+        "mfe_pct": 6.91,
         "mae_pct": -0.37
       }
     },
@@ -784,20 +784,20 @@
       "stop_loss_price": 102.03,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 104.87,
-      "live_pct_chg": 0.15,
+      "live_price": 105.35,
+      "live_pct_chg": 0.61,
       "main_net_today_wan": -9500.92,
       "main_net_5d_wan": -35827.47,
       "main_cost_20d": 105.38,
-      "profit_ratio_pct": 84.4,
+      "profit_ratio_pct": 86.9,
       "sim": {
         "filled": true,
         "entry_price": 105.19,
-        "exit_price": 104.87,
+        "exit_price": 105.35,
         "exit_date": "2026-12-11",
         "status": "HOLDING_T0",
         "status_cn": "当日建仓(T+0)",
-        "net_ret_pct": -0.45,
+        "net_ret_pct": 0.0,
         "mfe_pct": 1.1,
         "mae_pct": -0.47
       }
@@ -820,20 +820,20 @@
       "stop_loss_price": 22.69,
       "risk_reward_ratio": 2.01,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 23.82,
-      "live_pct_chg": 5.17,
+      "live_price": 23.86,
+      "live_pct_chg": 5.34,
       "main_net_today_wan": -1681.91,
       "main_net_5d_wan": -22375.88,
-      "main_cost_20d": 22.45,
+      "main_cost_20d": 22.46,
       "profit_ratio_pct": 100.0,
       "sim": {
         "filled": true,
         "entry_price": 23.39,
-        "exit_price": 23.82,
+        "exit_price": 23.86,
         "exit_date": "2026-12-11",
         "status": "HOLDING_T0",
         "status_cn": "当日建仓(T+0)",
-        "net_ret_pct": 1.69,
+        "net_ret_pct": 1.86,
         "mfe_pct": 2.31,
         "mae_pct": -2.74
       }
@@ -856,20 +856,20 @@
       "stop_loss_price": 26.91,
       "risk_reward_ratio": 2.05,
       "execution_mode_cn": null,
-      "live_price": 28.44,
-      "live_pct_chg": 1.32,
+      "live_price": 27.8,
+      "live_pct_chg": -0.96,
       "main_net_today_wan": 2448.07,
       "main_net_5d_wan": 34.84,
       "main_cost_20d": 27.68,
-      "profit_ratio_pct": 26.6,
+      "profit_ratio_pct": 12.8,
       "sim": {
         "filled": true,
         "entry_price": 28.33,
-        "exit_price": 28.44,
+        "exit_price": 27.8,
         "exit_date": "2026-12-11",
         "status": "HOLDING_T0",
         "status_cn": "当日建仓(T+0)",
-        "net_ret_pct": 0.24,
+        "net_ret_pct": -2.02,
         "mfe_pct": 0.6,
         "mae_pct": -5.01
       }
@@ -892,20 +892,20 @@
       "stop_loss_price": 12.62,
       "risk_reward_ratio": 2.13,
       "execution_mode_cn": null,
-      "live_price": 13.3,
-      "live_pct_chg": 0.91,
+      "live_price": 13.29,
+      "live_pct_chg": 0.83,
       "main_net_today_wan": 5573.47,
       "main_net_5d_wan": -23714.89,
-      "main_cost_20d": 13.02,
-      "profit_ratio_pct": 44.0,
+      "main_cost_20d": 13.03,
+      "profit_ratio_pct": 44.6,
       "sim": {
         "filled": true,
         "entry_price": 13.29,
-        "exit_price": 13.3,
+        "exit_price": 13.29,
         "exit_date": "2026-12-11",
         "status": "HOLDING_T0",
         "status_cn": "当日建仓(T+0)",
-        "net_ret_pct": -0.07,
+        "net_ret_pct": -0.15,
         "mfe_pct": 1.58,
         "mae_pct": -4.67
       }
@@ -933,7 +933,7 @@
       "main_net_today_wan": 9425.33,
       "main_net_5d_wan": -18151.36,
       "main_cost_20d": 12.89,
-      "profit_ratio_pct": 62.4,
+      "profit_ratio_pct": 62.8,
       "sim": {
         "filled": true,
         "entry_price": 12.72,
@@ -964,21 +964,21 @@
       "stop_loss_price": 27.05,
       "risk_reward_ratio": 2.22,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 29.19,
-      "live_pct_chg": 0.62,
+      "live_price": 28.89,
+      "live_pct_chg": -0.41,
       "main_net_today_wan": 37327.41,
       "main_net_5d_wan": -68048.38,
-      "main_cost_20d": 28.23,
-      "profit_ratio_pct": 42.4,
+      "main_cost_20d": 28.24,
+      "profit_ratio_pct": 42.7,
       "sim": {
         "filled": true,
         "entry_price": 28.93,
-        "exit_price": 29.19,
+        "exit_price": 28.89,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 0.75,
-        "mfe_pct": 1.04,
+        "net_ret_pct": -0.29,
+        "mfe_pct": 1.18,
         "mae_pct": -3.7
       }
     },
@@ -1000,20 +1000,20 @@
       "stop_loss_price": 49.97,
       "risk_reward_ratio": 2.01,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 53.34,
-      "live_pct_chg": -0.82,
+      "live_price": 53.4,
+      "live_pct_chg": -0.71,
       "main_net_today_wan": 55715.91,
       "main_net_5d_wan": 74789.6,
-      "main_cost_20d": 51.09,
+      "main_cost_20d": 51.1,
       "profit_ratio_pct": 51.1,
       "sim": {
         "filled": true,
         "entry_price": 51.61,
-        "exit_price": 53.34,
+        "exit_price": 53.4,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 3.2,
+        "net_ret_pct": 3.32,
         "mfe_pct": 4.57,
         "mae_pct": 0.0
       }
@@ -1036,20 +1036,20 @@
       "stop_loss_price": 31.74,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 33.5,
-      "live_pct_chg": -1.44,
+      "live_price": 33.52,
+      "live_pct_chg": -1.38,
       "main_net_today_wan": 39408.1,
       "main_net_5d_wan": 20278.3,
       "main_cost_20d": 32.18,
-      "profit_ratio_pct": 54.6,
+      "profit_ratio_pct": 54.7,
       "sim": {
         "filled": true,
         "entry_price": 33.77,
-        "exit_price": 33.5,
+        "exit_price": 33.52,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -0.95,
+        "net_ret_pct": -0.89,
         "mfe_pct": 0.0,
         "mae_pct": -2.64
       }
@@ -1072,8 +1072,8 @@
       "stop_loss_price": 6.03,
       "risk_reward_ratio": 1.97,
       "execution_mode_cn": null,
-      "live_price": 6.19,
-      "live_pct_chg": -2.37,
+      "live_price": 6.2,
+      "live_pct_chg": -2.21,
       "main_net_today_wan": 2596.88,
       "main_net_5d_wan": 8399.25,
       "main_cost_20d": 6.12,
@@ -1081,11 +1081,11 @@
       "sim": {
         "filled": true,
         "entry_price": 6.34,
-        "exit_price": 6.19,
+        "exit_price": 6.2,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -2.52,
+        "net_ret_pct": -2.36,
         "mfe_pct": 0.0,
         "mae_pct": -3.47
       }
@@ -1108,20 +1108,20 @@
       "stop_loss_price": 13.32,
       "risk_reward_ratio": 1.89,
       "execution_mode_cn": null,
-      "live_price": 13.76,
-      "live_pct_chg": -1.85,
+      "live_price": 13.7,
+      "live_pct_chg": -2.28,
       "main_net_today_wan": -692.46,
       "main_net_5d_wan": 4720.76,
       "main_cost_20d": 13.52,
-      "profit_ratio_pct": 90.9,
+      "profit_ratio_pct": 85.3,
       "sim": {
         "filled": true,
         "entry_price": 13.96,
-        "exit_price": 13.76,
+        "exit_price": 13.7,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -1.58,
+        "net_ret_pct": -2.01,
         "mfe_pct": 0.0,
         "mae_pct": -3.3
       }
@@ -1144,20 +1144,20 @@
       "stop_loss_price": 14.48,
       "risk_reward_ratio": 1.91,
       "execution_mode_cn": null,
-      "live_price": 15.2,
-      "live_pct_chg": -0.52,
+      "live_price": 15.1,
+      "live_pct_chg": -1.18,
       "main_net_today_wan": 2820.06,
       "main_net_5d_wan": 3484.57,
       "main_cost_20d": 14.92,
-      "profit_ratio_pct": 32.6,
+      "profit_ratio_pct": 33.7,
       "sim": {
         "filled": true,
         "entry_price": 15.24,
-        "exit_price": 15.2,
+        "exit_price": 15.1,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -0.41,
+        "net_ret_pct": -1.07,
         "mfe_pct": 0.26,
         "mae_pct": -2.23
       }
@@ -1180,20 +1180,20 @@
       "stop_loss_price": 80.41,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 82.24,
-      "live_pct_chg": -3.84,
+      "live_price": 82.2,
+      "live_pct_chg": -3.88,
       "main_net_today_wan": -13595.48,
       "main_net_5d_wan": 55698.88,
-      "main_cost_20d": 79.84,
-      "profit_ratio_pct": 53.7,
+      "main_cost_20d": 79.85,
+      "profit_ratio_pct": 53.6,
       "sim": {
         "filled": true,
         "entry_price": 85.79,
-        "exit_price": 82.24,
+        "exit_price": 82.2,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -4.29,
+        "net_ret_pct": -4.33,
         "mfe_pct": 1.99,
         "mae_pct": -4.93
       }
@@ -1216,20 +1216,20 @@
       "stop_loss_price": 77.37,
       "risk_reward_ratio": 2.58,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 89.92,
-      "live_pct_chg": 5.76,
+      "live_price": 89.95,
+      "live_pct_chg": 5.8,
       "main_net_today_wan": 8141.97,
       "main_net_5d_wan": 13404.82,
-      "main_cost_20d": 75.18,
-      "profit_ratio_pct": 82.4,
+      "main_cost_20d": 75.32,
+      "profit_ratio_pct": 82.5,
       "sim": {
         "filled": true,
         "entry_price": 82.75,
-        "exit_price": 89.92,
+        "exit_price": 89.95,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 8.51,
+        "net_ret_pct": 8.55,
         "mfe_pct": 10.72,
         "mae_pct": -1.87
       }
@@ -1252,20 +1252,20 @@
       "stop_loss_price": 11.44,
       "risk_reward_ratio": 2.31,
       "execution_mode_cn": "低位埋伏·现价/浅调吸纳",
-      "live_price": 11.83,
-      "live_pct_chg": -2.23,
-      "main_net_today_wan": null,
-      "main_net_5d_wan": 0.0,
-      "main_cost_20d": 11.79,
-      "profit_ratio_pct": 16.5,
+      "live_price": 11.73,
+      "live_pct_chg": -3.06,
+      "main_net_today_wan": 1568.63,
+      "main_net_5d_wan": 9674.17,
+      "main_cost_20d": 11.73,
+      "profit_ratio_pct": 16.9,
       "sim": {
         "filled": true,
         "entry_price": 12.24,
-        "exit_price": 11.83,
+        "exit_price": 11.73,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -3.5,
+        "net_ret_pct": -4.32,
         "mfe_pct": 0.74,
         "mae_pct": -4.74
       }
@@ -1288,11 +1288,11 @@
       "stop_loss_price": 52.06,
       "risk_reward_ratio": 2.16,
       "execution_mode_cn": null,
-      "live_price": 62.8,
-      "live_pct_chg": 4.25,
+      "live_price": 62.78,
+      "live_pct_chg": 4.22,
       "main_net_today_wan": 61931.53,
       "main_net_5d_wan": 66590.74,
-      "main_cost_20d": 54.44,
+      "main_cost_20d": 54.49,
       "profit_ratio_pct": 95.5,
       "sim": {
         "filled": true,
@@ -1302,7 +1302,7 @@
         "status": "TAKE_PROFIT",
         "status_cn": "触发止盈",
         "net_ret_pct": 10.65,
-        "mfe_pct": 14.96,
+        "mfe_pct": 15.6,
         "mae_pct": 0.0
       }
     },
@@ -1326,9 +1326,9 @@
       "execution_mode_cn": null,
       "live_price": 5.4,
       "live_pct_chg": -2.53,
-      "main_net_today_wan": 1576.88,
-      "main_net_5d_wan": 3151.72,
-      "main_cost_20d": 5.31,
+      "main_net_today_wan": null,
+      "main_net_5d_wan": 0.0,
+      "main_cost_20d": 5.29,
       "profit_ratio_pct": 48.4,
       "sim": {
         "filled": true,
@@ -1360,20 +1360,20 @@
       "stop_loss_price": 9.47,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": null,
-      "live_price": 9.87,
-      "live_pct_chg": -1.0,
+      "live_price": 9.88,
+      "live_pct_chg": -0.9,
       "main_net_today_wan": 564.83,
       "main_net_5d_wan": 3393.75,
       "main_cost_20d": 9.54,
-      "profit_ratio_pct": 63.5,
+      "profit_ratio_pct": 63.6,
       "sim": {
         "filled": true,
         "entry_price": 9.97,
-        "exit_price": 9.87,
+        "exit_price": 9.88,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -1.15,
+        "net_ret_pct": -1.05,
         "mfe_pct": 4.31,
         "mae_pct": -3.21
       }
@@ -1396,12 +1396,12 @@
       "stop_loss_price": 7.52,
       "risk_reward_ratio": 2.12,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 9.07,
-      "live_pct_chg": 8.36,
+      "live_price": 8.89,
+      "live_pct_chg": 6.21,
       "main_net_today_wan": 13389.84,
       "main_net_5d_wan": 12416.41,
-      "main_cost_20d": 8.05,
-      "profit_ratio_pct": 90.5,
+      "main_cost_20d": 8.06,
+      "profit_ratio_pct": 81.8,
       "sim": {
         "filled": true,
         "entry_price": 8.04,
@@ -1432,12 +1432,12 @@
       "stop_loss_price": 20.27,
       "risk_reward_ratio": 2.01,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 23.07,
-      "live_pct_chg": 0.44,
+      "live_price": 22.97,
+      "live_pct_chg": 0.0,
       "main_net_today_wan": 2458.28,
       "main_net_5d_wan": 11359.38,
       "main_cost_20d": 20.97,
-      "profit_ratio_pct": 99.9,
+      "profit_ratio_pct": 99.1,
       "sim": {
         "filled": true,
         "entry_price": 21.06,
@@ -1468,20 +1468,20 @@
       "stop_loss_price": 15.22,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 16.42,
-      "live_pct_chg": -1.02,
+      "live_price": 16.52,
+      "live_pct_chg": -0.42,
       "main_net_today_wan": 1945.96,
       "main_net_5d_wan": 17115.35,
-      "main_cost_20d": 15.31,
-      "profit_ratio_pct": 96.8,
+      "main_cost_20d": 15.32,
+      "profit_ratio_pct": 98.5,
       "sim": {
         "filled": true,
         "entry_price": 15.93,
-        "exit_price": 16.42,
+        "exit_price": 16.52,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 2.93,
+        "net_ret_pct": 3.55,
         "mfe_pct": 5.15,
         "mae_pct": -0.44
       }
@@ -1504,12 +1504,12 @@
       "stop_loss_price": 30.14,
       "risk_reward_ratio": 1.9,
       "execution_mode_cn": null,
-      "live_price": 34.32,
-      "live_pct_chg": -0.38,
+      "live_price": 34.18,
+      "live_pct_chg": -0.78,
       "main_net_today_wan": 19969.17,
       "main_net_5d_wan": 26480.55,
-      "main_cost_20d": 31.14,
-      "profit_ratio_pct": 67.6,
+      "main_cost_20d": 31.18,
+      "profit_ratio_pct": 64.4,
       "sim": {
         "filled": true,
         "entry_price": 31.44,
@@ -1540,20 +1540,20 @@
       "stop_loss_price": 30.44,
       "risk_reward_ratio": 1.9,
       "execution_mode_cn": null,
-      "live_price": 31.85,
-      "live_pct_chg": -0.9,
+      "live_price": 32.18,
+      "live_pct_chg": 0.12,
       "main_net_today_wan": 2538.2,
       "main_net_5d_wan": 2721.32,
       "main_cost_20d": 32.13,
-      "profit_ratio_pct": 11.0,
+      "profit_ratio_pct": 23.9,
       "sim": {
         "filled": true,
         "entry_price": 31.93,
-        "exit_price": 31.85,
+        "exit_price": 32.18,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -0.4,
+        "net_ret_pct": 0.63,
         "mfe_pct": 2.25,
         "mae_pct": -2.44
       }
@@ -1576,20 +1576,20 @@
       "stop_loss_price": 5.52,
       "risk_reward_ratio": 1.82,
       "execution_mode_cn": null,
-      "live_price": 5.8,
-      "live_pct_chg": 1.05,
+      "live_price": 5.81,
+      "live_pct_chg": 1.22,
       "main_net_today_wan": 355.94,
       "main_net_5d_wan": -2107.88,
       "main_cost_20d": 5.57,
-      "profit_ratio_pct": 53.5,
+      "profit_ratio_pct": 53.4,
       "sim": {
         "filled": true,
         "entry_price": 5.74,
-        "exit_price": 5.8,
+        "exit_price": 5.81,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 0.9,
+        "net_ret_pct": 1.07,
         "mfe_pct": 2.61,
         "mae_pct": -2.79
       }
@@ -1612,12 +1612,12 @@
       "stop_loss_price": 8.9,
       "risk_reward_ratio": 1.98,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 8.75,
-      "live_pct_chg": -3.74,
+      "live_price": 8.82,
+      "live_pct_chg": -2.97,
       "main_net_today_wan": -1492.25,
       "main_net_5d_wan": -16140.28,
       "main_cost_20d": 9.09,
-      "profit_ratio_pct": 15.1,
+      "profit_ratio_pct": 17.2,
       "sim": {
         "filled": true,
         "entry_price": 9.43,
@@ -1648,20 +1648,20 @@
       "stop_loss_price": 21.24,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 23.5,
-      "live_pct_chg": -0.47,
+      "live_price": 23.9,
+      "live_pct_chg": 1.23,
       "main_net_today_wan": 5414.84,
       "main_net_5d_wan": 86014.41,
-      "main_cost_20d": 21.64,
-      "profit_ratio_pct": 94.1,
+      "main_cost_20d": 21.66,
+      "profit_ratio_pct": 99.3,
       "sim": {
         "filled": true,
         "entry_price": 22.31,
-        "exit_price": 23.5,
+        "exit_price": 23.9,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 5.18,
+        "net_ret_pct": 6.98,
         "mfe_pct": 8.92,
         "mae_pct": -2.24
       }
@@ -1684,20 +1684,20 @@
       "stop_loss_price": 6.66,
       "risk_reward_ratio": 2.11,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 7.4,
-      "live_pct_chg": 2.21,
+      "live_price": 7.41,
+      "live_pct_chg": 2.35,
       "main_net_today_wan": 3972.79,
       "main_net_5d_wan": 9050.52,
       "main_cost_20d": 6.9,
-      "profit_ratio_pct": 93.6,
+      "profit_ratio_pct": 92.9,
       "sim": {
         "filled": true,
         "entry_price": 7.12,
-        "exit_price": 7.4,
+        "exit_price": 7.41,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 3.78,
+        "net_ret_pct": 3.92,
         "mfe_pct": 6.88,
         "mae_pct": -3.09
       }
@@ -1720,20 +1720,20 @@
       "stop_loss_price": 8.57,
       "risk_reward_ratio": 1.89,
       "execution_mode_cn": null,
-      "live_price": 9.16,
-      "live_pct_chg": 1.33,
+      "live_price": 9.2,
+      "live_pct_chg": 1.77,
       "main_net_today_wan": 1836.85,
       "main_net_5d_wan": 443.13,
       "main_cost_20d": 8.71,
-      "profit_ratio_pct": 91.8,
+      "profit_ratio_pct": 94.2,
       "sim": {
         "filled": true,
         "entry_price": 9.02,
-        "exit_price": 9.16,
+        "exit_price": 9.2,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 1.4,
+        "net_ret_pct": 1.85,
         "mfe_pct": 4.1,
         "mae_pct": -2.66
       }
@@ -1756,11 +1756,11 @@
       "stop_loss_price": 30.77,
       "risk_reward_ratio": 1.9,
       "execution_mode_cn": null,
-      "live_price": 34.74,
-      "live_pct_chg": -0.86,
+      "live_price": 34.65,
+      "live_pct_chg": -1.11,
       "main_net_today_wan": 32096.38,
       "main_net_5d_wan": 33038.97,
-      "main_cost_20d": 32.5,
+      "main_cost_20d": 32.52,
       "profit_ratio_pct": 39.4,
       "sim": {
         "filled": true,
@@ -1792,8 +1792,8 @@
       "stop_loss_price": 5.53,
       "risk_reward_ratio": 1.86,
       "execution_mode_cn": null,
-      "live_price": 5.81,
-      "live_pct_chg": 1.93,
+      "live_price": 5.8,
+      "live_pct_chg": 1.75,
       "main_net_today_wan": 251.87,
       "main_net_5d_wan": 3974.07,
       "main_cost_20d": 5.72,
@@ -1801,11 +1801,11 @@
       "sim": {
         "filled": true,
         "entry_price": 5.75,
-        "exit_price": 5.81,
+        "exit_price": 5.8,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 0.89,
+        "net_ret_pct": 0.72,
         "mfe_pct": 1.74,
         "mae_pct": -2.61
       }
@@ -1828,12 +1828,12 @@
       "stop_loss_price": 4.67,
       "risk_reward_ratio": 2.21,
       "execution_mode_cn": "低位埋伏·现价/浅调吸纳",
-      "live_price": 5.03,
-      "live_pct_chg": 0.8,
-      "main_net_today_wan": 16186.7,
-      "main_net_5d_wan": 43629.91,
+      "live_price": 5.05,
+      "live_pct_chg": 1.2,
+      "main_net_today_wan": null,
+      "main_net_5d_wan": 0.0,
       "main_cost_20d": 4.89,
-      "profit_ratio_pct": 72.3,
+      "profit_ratio_pct": 72.5,
       "sim": {
         "filled": true,
         "entry_price": 5.0,
@@ -1864,12 +1864,12 @@
       "stop_loss_price": 93.43,
       "risk_reward_ratio": 2.54,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 87.19,
-      "live_pct_chg": -1.72,
+      "live_price": 86.36,
+      "live_pct_chg": -2.66,
       "main_net_today_wan": 1151.21,
       "main_net_5d_wan": -13682.96,
       "main_cost_20d": 87.86,
-      "profit_ratio_pct": 34.7,
+      "profit_ratio_pct": 35.0,
       "sim": {
         "filled": true,
         "entry_price": 99.93,
@@ -1900,20 +1900,20 @@
       "stop_loss_price": 11.95,
       "risk_reward_ratio": 2.07,
       "execution_mode_cn": "均衡确认·挂买区介入",
-      "live_price": 12.66,
-      "live_pct_chg": -0.16,
+      "live_price": 12.57,
+      "live_pct_chg": -0.87,
       "main_net_today_wan": -2963.01,
       "main_net_5d_wan": 834.07,
       "main_cost_20d": 11.77,
-      "profit_ratio_pct": 77.0,
+      "profit_ratio_pct": 73.7,
       "sim": {
         "filled": true,
         "entry_price": 12.55,
-        "exit_price": 12.66,
+        "exit_price": 12.57,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 0.73,
+        "net_ret_pct": 0.01,
         "mfe_pct": 3.59,
         "mae_pct": -2.71
       }
@@ -1936,12 +1936,12 @@
       "stop_loss_price": 20.05,
       "risk_reward_ratio": 1.89,
       "execution_mode_cn": null,
-      "live_price": 23.07,
-      "live_pct_chg": 0.44,
+      "live_price": 22.97,
+      "live_pct_chg": 0.0,
       "main_net_today_wan": 2458.28,
       "main_net_5d_wan": 11359.38,
       "main_cost_20d": 20.97,
-      "profit_ratio_pct": 99.9,
+      "profit_ratio_pct": 99.1,
       "sim": {
         "filled": true,
         "entry_price": 20.75,
@@ -1972,12 +1972,12 @@
       "stop_loss_price": 4.9,
       "risk_reward_ratio": 2.06,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 4.96,
-      "live_pct_chg": 1.22,
+      "live_price": 4.97,
+      "live_pct_chg": 1.43,
       "main_net_today_wan": -1529.26,
       "main_net_5d_wan": -6355.11,
       "main_cost_20d": 5.08,
-      "profit_ratio_pct": 12.1,
+      "profit_ratio_pct": 12.3,
       "sim": {
         "filled": true,
         "entry_price": 5.08,
@@ -2008,12 +2008,12 @@
       "stop_loss_price": 9.64,
       "risk_reward_ratio": 2.11,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 9.92,
-      "live_pct_chg": -0.7,
+      "live_price": 9.93,
+      "live_pct_chg": -0.6,
       "main_net_today_wan": 317.81,
       "main_net_5d_wan": 3151.42,
       "main_cost_20d": 9.79,
-      "profit_ratio_pct": 14.2,
+      "profit_ratio_pct": 16.4,
       "sim": {
         "filled": true,
         "entry_price": 10.0,
@@ -2044,8 +2044,8 @@
       "stop_loss_price": 15.2,
       "risk_reward_ratio": 2.07,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 16.72,
-      "live_pct_chg": 1.46,
+      "live_price": 16.68,
+      "live_pct_chg": 1.21,
       "main_net_today_wan": -656.65,
       "main_net_5d_wan": 3946.28,
       "main_cost_20d": 16.07,
@@ -2053,11 +2053,11 @@
       "sim": {
         "filled": true,
         "entry_price": 15.91,
-        "exit_price": 16.72,
+        "exit_price": 16.68,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": 4.94,
+        "net_ret_pct": 4.69,
         "mfe_pct": 7.17,
         "mae_pct": -1.01
       }
@@ -2080,12 +2080,12 @@
       "stop_loss_price": 6.94,
       "risk_reward_ratio": 1.88,
       "execution_mode_cn": null,
-      "live_price": 6.83,
-      "live_pct_chg": -1.01,
+      "live_price": 6.85,
+      "live_pct_chg": -0.72,
       "main_net_today_wan": 1439.69,
       "main_net_5d_wan": -4306.51,
       "main_cost_20d": 6.94,
-      "profit_ratio_pct": 7.5,
+      "profit_ratio_pct": 7.6,
       "sim": {
         "filled": true,
         "entry_price": 7.19,
@@ -2116,12 +2116,12 @@
       "stop_loss_price": 8.06,
       "risk_reward_ratio": 1.93,
       "execution_mode_cn": null,
-      "live_price": 8.22,
-      "live_pct_chg": 0.86,
+      "live_price": 8.26,
+      "live_pct_chg": 1.35,
       "main_net_today_wan": 655.99,
       "main_net_5d_wan": -1991.67,
       "main_cost_20d": 8.19,
-      "profit_ratio_pct": 24.9,
+      "profit_ratio_pct": 32.0,
       "sim": {
         "filled": true,
         "entry_price": 8.48,
@@ -2152,12 +2152,12 @@
       "stop_loss_price": 10.57,
       "risk_reward_ratio": 2.18,
       "execution_mode_cn": null,
-      "live_price": 10.46,
-      "live_pct_chg": -0.19,
+      "live_price": 10.48,
+      "live_pct_chg": 0.0,
       "main_net_today_wan": 925.39,
       "main_net_5d_wan": 324.37,
       "main_cost_20d": 10.83,
-      "profit_ratio_pct": 9.0,
+      "profit_ratio_pct": 9.1,
       "sim": {
         "filled": true,
         "entry_price": 11.12,
@@ -2188,12 +2188,12 @@
       "stop_loss_price": 28.54,
       "risk_reward_ratio": 2.25,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 30.33,
-      "live_pct_chg": 0.9,
+      "live_price": 30.12,
+      "live_pct_chg": 0.2,
       "main_net_today_wan": -10680.49,
       "main_net_5d_wan": -7370.64,
-      "main_cost_20d": 28.49,
-      "profit_ratio_pct": 64.9,
+      "main_cost_20d": 28.5,
+      "profit_ratio_pct": 65.1,
       "sim": {
         "filled": true,
         "entry_price": 30.53,
@@ -2224,8 +2224,8 @@
       "stop_loss_price": 9.79,
       "risk_reward_ratio": 2.09,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 9.8,
-      "live_pct_chg": -0.91,
+      "live_price": 9.83,
+      "live_pct_chg": -0.61,
       "main_net_today_wan": 1027.75,
       "main_net_5d_wan": -18097.48,
       "main_cost_20d": 10.14,
@@ -2260,8 +2260,8 @@
       "stop_loss_price": 24.16,
       "risk_reward_ratio": 2.18,
       "execution_mode_cn": "买点提前·盘中直入",
-      "live_price": 25.09,
-      "live_pct_chg": -4.64,
+      "live_price": 25.01,
+      "live_pct_chg": -4.94,
       "main_net_today_wan": 15339.67,
       "main_net_5d_wan": -29153.76,
       "main_cost_20d": 24.46,
@@ -2269,11 +2269,11 @@
       "sim": {
         "filled": true,
         "entry_price": 25.84,
-        "exit_price": 25.09,
+        "exit_price": 25.01,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -3.05,
+        "net_ret_pct": -3.36,
         "mfe_pct": 5.07,
         "mae_pct": -4.53
       }
@@ -2296,12 +2296,12 @@
       "stop_loss_price": 43.38,
       "risk_reward_ratio": 2.69,
       "execution_mode_cn": null,
-      "live_price": 45.9,
-      "live_pct_chg": null,
+      "live_price": 41.17,
+      "live_pct_chg": -3.2,
       "main_net_today_wan": 19329.26,
       "main_net_5d_wan": -34117.7,
       "main_cost_20d": 40.69,
-      "profit_ratio_pct": 41.4,
+      "profit_ratio_pct": 32.9,
       "sim": {
         "filled": true,
         "entry_price": 45.76,
@@ -2332,12 +2332,12 @@
       "stop_loss_price": 88.56,
       "risk_reward_ratio": 2.69,
       "execution_mode_cn": null,
-      "live_price": 86.1,
-      "live_pct_chg": -5.02,
+      "live_price": 86.07,
+      "live_pct_chg": -5.05,
       "main_net_today_wan": 60178.34,
       "main_net_5d_wan": 64351.81,
       "main_cost_20d": 85.16,
-      "profit_ratio_pct": 43.1,
+      "profit_ratio_pct": 43.7,
       "sim": {
         "filled": true,
         "entry_price": 93.42,
@@ -2368,12 +2368,12 @@
       "stop_loss_price": 54.39,
       "risk_reward_ratio": 2.7,
       "execution_mode_cn": null,
-      "live_price": 54.97,
-      "live_pct_chg": -2.88,
+      "live_price": 54.57,
+      "live_pct_chg": -3.59,
       "main_net_today_wan": -7169.56,
       "main_net_5d_wan": 24161.81,
-      "main_cost_20d": 52.6,
-      "profit_ratio_pct": 60.9,
+      "main_cost_20d": 52.61,
+      "profit_ratio_pct": 53.0,
       "sim": {
         "filled": true,
         "entry_price": 57.37,
@@ -2404,12 +2404,12 @@
       "stop_loss_price": 50.37,
       "risk_reward_ratio": 2.63,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 51.94,
-      "live_pct_chg": -3.02,
-      "main_net_today_wan": -8539.63,
-      "main_net_5d_wan": -4969.2,
-      "main_cost_20d": 49.98,
-      "profit_ratio_pct": 35.6,
+      "live_price": 50.81,
+      "live_pct_chg": -5.13,
+      "main_net_today_wan": -13183.86,
+      "main_net_5d_wan": -9613.43,
+      "main_cost_20d": 49.99,
+      "profit_ratio_pct": 36.6,
       "sim": {
         "filled": true,
         "entry_price": 53.88,
@@ -2440,12 +2440,12 @@
       "stop_loss_price": 14.13,
       "risk_reward_ratio": 2.09,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 15.56,
-      "live_pct_chg": 1.9,
-      "main_net_today_wan": 1204.12,
-      "main_net_5d_wan": 11104.49,
+      "live_price": 15.55,
+      "live_pct_chg": 1.83,
+      "main_net_today_wan": 1659.36,
+      "main_net_5d_wan": 11559.73,
       "main_cost_20d": 14.83,
-      "profit_ratio_pct": 24.8,
+      "profit_ratio_pct": 24.9,
       "sim": {
         "filled": true,
         "entry_price": 14.69,
@@ -2476,12 +2476,12 @@
       "stop_loss_price": 16.11,
       "risk_reward_ratio": 2.06,
       "execution_mode_cn": "弱市防御·等回踩低吸",
-      "live_price": 17.05,
-      "live_pct_chg": -0.12,
+      "live_price": 17.25,
+      "live_pct_chg": 1.05,
       "main_net_today_wan": 5291.6,
       "main_net_5d_wan": 33698.74,
       "main_cost_20d": 16.84,
-      "profit_ratio_pct": 13.3,
+      "profit_ratio_pct": 15.3,
       "sim": {
         "filled": true,
         "entry_price": 16.81,
@@ -2512,12 +2512,12 @@
       "stop_loss_price": 39.76,
       "risk_reward_ratio": 2.69,
       "execution_mode_cn": null,
-      "live_price": 39.71,
-      "live_pct_chg": -3.94,
+      "live_price": 39.67,
+      "live_pct_chg": -4.04,
       "main_net_today_wan": -8742.24,
       "main_net_5d_wan": -20830.64,
       "main_cost_20d": 39.97,
-      "profit_ratio_pct": 38.4,
+      "profit_ratio_pct": 38.6,
       "sim": {
         "filled": true,
         "entry_price": 41.94,
@@ -2548,12 +2548,12 @@
       "stop_loss_price": 38.04,
       "risk_reward_ratio": 2.69,
       "execution_mode_cn": null,
-      "live_price": 36.2,
-      "live_pct_chg": 0.58,
+      "live_price": 36.19,
+      "live_pct_chg": 0.56,
       "main_net_today_wan": -5152.23,
       "main_net_5d_wan": -22502.16,
       "main_cost_20d": 36.46,
-      "profit_ratio_pct": 36.2,
+      "profit_ratio_pct": 36.3,
       "sim": {
         "filled": true,
         "entry_price": 40.13,
@@ -2584,12 +2584,12 @@
       "stop_loss_price": 45.52,
       "risk_reward_ratio": 2.69,
       "execution_mode_cn": null,
-      "live_price": 47.57,
-      "live_pct_chg": 1.95,
+      "live_price": 47.46,
+      "live_pct_chg": 1.71,
       "main_net_today_wan": -1943.95,
       "main_net_5d_wan": 46045.64,
-      "main_cost_20d": 44.36,
-      "profit_ratio_pct": 86.5,
+      "main_cost_20d": 44.37,
+      "profit_ratio_pct": 83.7,
       "sim": {
         "filled": true,
         "entry_price": 48.02,
@@ -2620,20 +2620,20 @@
       "stop_loss_price": 16.23,
       "risk_reward_ratio": 2.76,
       "execution_mode_cn": null,
-      "live_price": 17.04,
-      "live_pct_chg": -3.35,
-      "main_net_today_wan": 1436.52,
-      "main_net_5d_wan": 6215.18,
+      "live_price": 16.99,
+      "live_pct_chg": -3.63,
+      "main_net_today_wan": -672.52,
+      "main_net_5d_wan": 5552.95,
       "main_cost_20d": 16.97,
-      "profit_ratio_pct": 25.5,
+      "profit_ratio_pct": 25.6,
       "sim": {
         "filled": true,
         "entry_price": 17.36,
-        "exit_price": 17.04,
+        "exit_price": 16.99,
         "exit_date": "2026-12-11",
         "status": "HOLDING",
         "status_cn": "持仓跟踪",
-        "net_ret_pct": -1.99,
+        "net_ret_pct": -2.28,
         "mfe_pct": 5.93,
         "mae_pct": -4.84
       }
@@ -2656,12 +2656,12 @@
       "stop_loss_price": 9.51,
       "risk_reward_ratio": 2.27,
       "execution_mode_cn": null,
-      "live_price": 9.7,
-      "live_pct_chg": 0.41,
-      "main_net_today_wan": 188.25,
-      "main_net_5d_wan": -1841.67,
+      "live_price": 9.54,
+      "live_pct_chg": -1.24,
+      "main_net_today_wan": -526.13,
+      "main_net_5d_wan": -2556.05,
       "main_cost_20d": 9.83,
-      "profit_ratio_pct": 24.4,
+      "profit_ratio_pct": 18.0,
       "sim": {
         "filled": true,
         "entry_price": 10.17,
@@ -2694,8 +2694,8 @@
       "execution_mode_cn": null,
       "live_price": 10.28,
       "live_pct_chg": -2.74,
-      "main_net_today_wan": -557.93,
-      "main_net_5d_wan": 5402.9,
+      "main_net_today_wan": -272.41,
+      "main_net_5d_wan": 5688.42,
       "main_cost_20d": 9.89,
       "profit_ratio_pct": 54.4,
       "sim": {
@@ -2728,12 +2728,12 @@
       "stop_loss_price": 38.74,
       "risk_reward_ratio": 2.24,
       "execution_mode_cn": null,
-      "live_price": 36.31,
-      "live_pct_chg": -0.27,
+      "live_price": 36.03,
+      "live_pct_chg": -1.04,
       "main_net_today_wan": 823.1,
       "main_net_5d_wan": 6064.48,
       "main_cost_20d": 36.72,
-      "profit_ratio_pct": 21.9,
+      "profit_ratio_pct": 13.7,
       "sim": {
         "filled": true,
         "entry_price": 40.87,
@@ -2755,8 +2755,8 @@
       "is_ambush": false,
       "setup_type": "tail_coil",
       "setup_tag": "🌇 尾盘蓄势",
-      "flow_status": "主力净流入",
-      "recent_2d_max_net_wan": -655.14,
+      "flow_status": "量能观察",
+      "recent_2d_max_net_wan": 0.0,
       "total_score": 86.16,
       "pick_price": 12.47,
       "buy_price": 12.43,
@@ -2764,12 +2764,12 @@
       "stop_loss_price": 11.98,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": null,
-      "live_price": 11.95,
-      "live_pct_chg": 0.42,
-      "main_net_today_wan": 579.02,
-      "main_net_5d_wan": -2138.28,
-      "main_cost_20d": 12.06,
-      "profit_ratio_pct": 22.8,
+      "live_price": 11.96,
+      "live_pct_chg": 0.5,
+      "main_net_today_wan": null,
+      "main_net_5d_wan": 0.0,
+      "main_cost_20d": 12.05,
+      "profit_ratio_pct": 22.9,
       "sim": {
         "filled": true,
         "entry_price": 12.43,
@@ -2800,12 +2800,12 @@
       "stop_loss_price": 7.9,
       "risk_reward_ratio": 2.0,
       "execution_mode_cn": null,
-      "live_price": 8.62,
-      "live_pct_chg": -1.6,
+      "live_price": 8.79,
+      "live_pct_chg": 0.34,
       "main_net_today_wan": -593.09,
       "main_net_5d_wan": 2779.51,
       "main_cost_20d": 8.31,
-      "profit_ratio_pct": 67.4,
+      "profit_ratio_pct": 80.0,
       "sim": {
         "filled": true,
         "entry_price": 8.2,
@@ -2823,146 +2823,146 @@
     {
       "code": "000506",
       "name": "招金黄金",
-      "price": 14.15,
-      "pct_chg": -5.67
+      "price": 14.16,
+      "pct_chg": -5.6
     },
     {
       "code": "000592",
       "name": "平潭发展",
-      "price": 7.0,
-      "pct_chg": 0.86
+      "price": 6.99,
+      "pct_chg": 0.72
     },
     {
       "code": "000670",
       "name": "盈方微",
-      "price": 6.19,
-      "pct_chg": -2.37
+      "price": 6.2,
+      "pct_chg": -2.21
     },
     {
       "code": "000682",
       "name": "东方电子",
-      "price": 9.89,
-      "pct_chg": 1.12
+      "price": 9.87,
+      "pct_chg": 0.92
     },
     {
       "code": "000690",
       "name": "宝新能源",
-      "price": 5.81,
-      "pct_chg": 1.93
+      "price": 5.8,
+      "pct_chg": 1.75
     },
     {
       "code": "000756",
       "name": "新华制药",
-      "price": 11.95,
-      "pct_chg": 0.42
+      "price": 11.96,
+      "pct_chg": 0.5
     },
     {
       "code": "000799",
       "name": "酒鬼酒",
-      "price": 34.74,
-      "pct_chg": -0.86
+      "price": 34.65,
+      "pct_chg": -1.11
     },
     {
       "code": "000830",
       "name": "鲁西化工",
-      "price": 9.92,
-      "pct_chg": -0.7
+      "price": 9.93,
+      "pct_chg": -0.6
     },
     {
       "code": "000837",
       "name": "秦川机床",
-      "price": 9.87,
-      "pct_chg": -1.0
+      "price": 9.88,
+      "pct_chg": -0.9
     },
     {
       "code": "000938",
       "name": "紫光股份",
-      "price": 25.09,
-      "pct_chg": -4.64
+      "price": 25.01,
+      "pct_chg": -4.94
     },
     {
       "code": "000988",
       "name": "华工科技",
-      "price": 68.96,
-      "pct_chg": -2.46
+      "price": 68.49,
+      "pct_chg": -3.13
     },
     {
       "code": "001201",
       "name": "东瑞股份",
-      "price": 20.17,
-      "pct_chg": -0.44
+      "price": 20.25,
+      "pct_chg": -0.05
     },
     {
       "code": "001270",
       "name": "铖昌科技",
-      "price": 89.92,
-      "pct_chg": 5.76
+      "price": 89.95,
+      "pct_chg": 5.8
     },
     {
       "code": "001337",
       "name": "四川黄金",
-      "price": 35.86,
-      "pct_chg": -4.86
+      "price": 35.81,
+      "pct_chg": -4.99
     },
     {
       "code": "001389",
       "name": "广合科技",
-      "price": 87.19,
-      "pct_chg": -1.72
+      "price": 86.36,
+      "pct_chg": -2.66
     },
     {
       "code": "001399",
       "name": "惠科股份",
-      "price": 15.2,
-      "pct_chg": -0.52
+      "price": 15.1,
+      "pct_chg": -1.18
     },
     {
       "code": "002008",
       "name": "大族激光",
-      "price": 51.94,
-      "pct_chg": -3.02
+      "price": 50.81,
+      "pct_chg": -5.13
     },
     {
       "code": "002011",
       "name": "盾安环境",
-      "price": 12.66,
-      "pct_chg": -0.16
+      "price": 12.57,
+      "pct_chg": -0.87
     },
     {
       "code": "002077",
       "name": "大港股份",
-      "price": 12.76,
-      "pct_chg": -4.49
+      "price": 12.79,
+      "pct_chg": -4.27
     },
     {
       "code": "002119",
       "name": "康强电子",
-      "price": 19.72,
-      "pct_chg": -5.37
+      "price": 20.02,
+      "pct_chg": -3.93
     },
     {
       "code": "002138",
       "name": "顺络电子",
-      "price": 36.31,
-      "pct_chg": -0.27
+      "price": 36.03,
+      "pct_chg": -1.04
     },
     {
       "code": "002152",
       "name": "广电运通",
-      "price": 8.75,
-      "pct_chg": -3.74
+      "price": 8.82,
+      "pct_chg": -2.97
     },
     {
       "code": "002222",
       "name": "福晶科技",
-      "price": 54.97,
-      "pct_chg": -2.88
+      "price": 54.57,
+      "pct_chg": -3.59
     },
     {
       "code": "002242",
       "name": "九阳股份",
-      "price": 37.05,
-      "pct_chg": 4.96
+      "price": 37.67,
+      "pct_chg": 6.71
     },
     {
       "code": "002272",
@@ -2973,26 +2973,26 @@
     {
       "code": "002279",
       "name": "久其软件",
-      "price": 5.75,
-      "pct_chg": -0.86
+      "price": 5.76,
+      "pct_chg": -0.69
     },
     {
       "code": "002396",
       "name": "星网锐捷",
-      "price": 24.14,
-      "pct_chg": -4.62
+      "price": 24.09,
+      "pct_chg": -4.82
     },
     {
       "code": "002409",
       "name": "雅克科技",
-      "price": 86.1,
-      "pct_chg": -5.02
+      "price": 86.07,
+      "pct_chg": -5.05
     },
     {
       "code": "002439",
       "name": "启明星辰",
-      "price": 15.22,
-      "pct_chg": -0.91
+      "price": 15.33,
+      "pct_chg": -0.2
     },
     {
       "code": "002443",
@@ -3003,32 +3003,32 @@
     {
       "code": "002484",
       "name": "江海股份",
-      "price": 31.49,
-      "pct_chg": -1.9
+      "price": 30.98,
+      "pct_chg": -3.49
     },
     {
       "code": "002491",
       "name": "通鼎互联",
-      "price": 13.3,
-      "pct_chg": 0.91
+      "price": 13.29,
+      "pct_chg": 0.83
     },
     {
       "code": "002517",
       "name": "恺英网络",
-      "price": 15.17,
-      "pct_chg": 0.53
+      "price": 15.37,
+      "pct_chg": 1.86
     },
     {
       "code": "002557",
       "name": "洽洽食品",
-      "price": 23.07,
-      "pct_chg": 0.44
+      "price": 22.97,
+      "pct_chg": 0.0
     },
     {
       "code": "002583",
       "name": "海能达",
-      "price": 8.62,
-      "pct_chg": -1.6
+      "price": 8.79,
+      "pct_chg": 0.34
     },
     {
       "code": "002639",
@@ -3045,200 +3045,200 @@
     {
       "code": "002670",
       "name": "国盛证券",
-      "price": 9.8,
-      "pct_chg": -0.91
+      "price": 9.83,
+      "pct_chg": -0.61
     },
     {
       "code": "002727",
       "name": "一心堂",
-      "price": 13.76,
-      "pct_chg": -1.85
+      "price": 13.7,
+      "pct_chg": -2.28
     },
     {
       "code": "002738",
       "name": "中矿资源",
-      "price": 32.59,
-      "pct_chg": -0.76
+      "price": 32.49,
+      "pct_chg": -1.07
     },
     {
       "code": "002756",
       "name": "永兴材料",
-      "price": 31.85,
-      "pct_chg": -0.9
+      "price": 32.18,
+      "pct_chg": 0.12
     },
     {
       "code": "002777",
       "name": "久远银海",
-      "price": 11.74,
-      "pct_chg": -0.51
+      "price": 11.77,
+      "pct_chg": -0.25
     },
     {
       "code": "002847",
       "name": "盐津铺子",
-      "price": 41.23,
-      "pct_chg": 2.77
+      "price": 41.13,
+      "pct_chg": 2.52
     },
     {
       "code": "002979",
       "name": "雷赛智能",
-      "price": 50.72,
-      "pct_chg": -0.94
+      "price": 50.74,
+      "pct_chg": -0.9
     },
     {
       "code": "159892",
       "name": "恒生医药ETF华夏",
-      "price": 0.742,
-      "pct_chg": -1.2
+      "price": 0.739,
+      "pct_chg": -1.6
     },
     {
       "code": "600095",
       "name": "湘财股份",
-      "price": 6.83,
-      "pct_chg": -1.01
+      "price": 6.85,
+      "pct_chg": -0.72
     },
     {
       "code": "600176",
       "name": "中国巨石",
-      "price": 29.19,
-      "pct_chg": 0.62
+      "price": 28.89,
+      "pct_chg": -0.41
     },
     {
       "code": "600178",
       "name": "东安动力",
-      "price": 8.22,
-      "pct_chg": 0.86
+      "price": 8.26,
+      "pct_chg": 1.35
     },
     {
       "code": "600185",
       "name": "珠免集团",
-      "price": 5.09,
-      "pct_chg": 3.04
+      "price": 5.12,
+      "pct_chg": 3.64
     },
     {
       "code": "600188",
       "name": "兖矿能源",
-      "price": 17.05,
-      "pct_chg": -0.12
+      "price": 17.25,
+      "pct_chg": 1.05
     },
     {
       "code": "600189",
       "name": "泉阳泉",
-      "price": 9.16,
-      "pct_chg": 1.33
+      "price": 9.2,
+      "pct_chg": 1.77
     },
     {
       "code": "600206",
       "name": "有研新材",
-      "price": null,
-      "pct_chg": null
+      "price": 41.17,
+      "pct_chg": -3.2
     },
     {
       "code": "600237",
       "name": "铜峰电子",
-      "price": 7.38,
-      "pct_chg": 0.0
+      "price": 7.35,
+      "pct_chg": -0.41
     },
     {
       "code": "600313",
       "name": "农发种业",
-      "price": 5.8,
-      "pct_chg": 1.05
+      "price": 5.81,
+      "pct_chg": 1.22
     },
     {
       "code": "600328",
       "name": "中盐化工",
-      "price": 4.96,
-      "pct_chg": 1.22
+      "price": 4.97,
+      "pct_chg": 1.43
     },
     {
       "code": "600353",
       "name": "旭光电子",
-      "price": 17.46,
-      "pct_chg": -2.46
+      "price": 17.36,
+      "pct_chg": -3.02
     },
     {
       "code": "600354",
       "name": "敦煌种业",
-      "price": 7.4,
-      "pct_chg": 2.21
+      "price": 7.41,
+      "pct_chg": 2.35
     },
     {
       "code": "600460",
       "name": "士兰微",
-      "price": 23.27,
-      "pct_chg": -3.44
+      "price": 23.18,
+      "pct_chg": -3.82
     },
     {
       "code": "600479",
       "name": "千金药业",
-      "price": 11.17,
-      "pct_chg": 1.73
+      "price": 11.14,
+      "pct_chg": 1.46
     },
     {
       "code": "600482",
       "name": "中国动力",
-      "price": 30.41,
-      "pct_chg": -0.62
+      "price": 30.49,
+      "pct_chg": -0.36
     },
     {
       "code": "600487",
       "name": "亨通光电",
-      "price": 38.56,
-      "pct_chg": -2.01
+      "price": 38.6,
+      "pct_chg": -1.91
     },
     {
       "code": "600498",
       "name": "烽火通信",
-      "price": 30.33,
-      "pct_chg": 0.9
+      "price": 30.12,
+      "pct_chg": 0.2
     },
     {
       "code": "600522",
       "name": "中天科技",
-      "price": 22.47,
-      "pct_chg": -1.96
+      "price": 22.56,
+      "pct_chg": -1.57
     },
     {
       "code": "600536",
       "name": "中国软件",
-      "price": 29.64,
-      "pct_chg": -2.98
+      "price": 29.67,
+      "pct_chg": -2.88
     },
     {
       "code": "600570",
       "name": "恒生电子",
-      "price": 23.5,
-      "pct_chg": -0.47
+      "price": 23.9,
+      "pct_chg": 1.23
     },
     {
       "code": "600584",
       "name": "长电科技",
-      "price": 56.12,
-      "pct_chg": -3.82
+      "price": 55.84,
+      "pct_chg": -4.3
     },
     {
       "code": "600664",
       "name": "哈药股份",
-      "price": 5.03,
-      "pct_chg": 0.8
+      "price": 5.05,
+      "pct_chg": 1.2
     },
     {
       "code": "600690",
       "name": "海尔智家",
-      "price": 23.82,
-      "pct_chg": 5.17
+      "price": 23.86,
+      "pct_chg": 5.34
     },
     {
       "code": "600693",
       "name": "东百集团",
-      "price": 9.07,
-      "pct_chg": 8.36
+      "price": 8.89,
+      "pct_chg": 6.21
     },
     {
       "code": "600702",
       "name": "舍得酒业",
-      "price": 34.32,
-      "pct_chg": -0.38
+      "price": 34.18,
+      "pct_chg": -0.78
     },
     {
       "code": "600770",
@@ -3249,146 +3249,146 @@
     {
       "code": "600838",
       "name": "上海九百",
-      "price": 9.91,
-      "pct_chg": 8.31
+      "price": 9.7,
+      "pct_chg": 6.01
     },
     {
       "code": "600879",
       "name": "航天电子",
-      "price": 11.83,
-      "pct_chg": -2.23
+      "price": 11.73,
+      "pct_chg": -3.06
     },
     {
       "code": "600941",
       "name": "中国移动",
-      "price": 104.87,
-      "pct_chg": 0.15
+      "price": 105.35,
+      "pct_chg": 0.61
     },
     {
       "code": "601001",
       "name": "晋控煤业",
-      "price": 15.56,
-      "pct_chg": 1.9
+      "price": 15.55,
+      "pct_chg": 1.83
     },
     {
       "code": "601126",
       "name": "四方股份",
-      "price": 28.44,
-      "pct_chg": 1.32
+      "price": 27.8,
+      "pct_chg": -0.96
     },
     {
       "code": "601133",
       "name": "柏诚股份",
-      "price": 17.04,
-      "pct_chg": -3.35
+      "price": 16.99,
+      "pct_chg": -3.63
     },
     {
       "code": "601727",
       "name": "上海电气",
-      "price": 6.29,
-      "pct_chg": 0.16
+      "price": 6.3,
+      "pct_chg": 0.32
     },
     {
       "code": "601888",
       "name": "中国中免",
-      "price": 53.34,
-      "pct_chg": -0.82
+      "price": 53.4,
+      "pct_chg": -0.71
     },
     {
       "code": "603019",
       "name": "中科曙光",
-      "price": 82.24,
-      "pct_chg": -3.84
+      "price": 82.2,
+      "pct_chg": -3.88
     },
     {
       "code": "603099",
       "name": "长白山",
-      "price": 35.52,
-      "pct_chg": 2.57
+      "price": 34.86,
+      "pct_chg": 0.66
     },
     {
       "code": "603155",
       "name": "新亚强",
-      "price": 10.46,
-      "pct_chg": -0.19
+      "price": 10.48,
+      "pct_chg": 0.0
     },
     {
       "code": "603179",
       "name": "新泉股份",
-      "price": 47.57,
-      "pct_chg": 1.95
+      "price": 47.46,
+      "pct_chg": 1.71
     },
     {
       "code": "603283",
       "name": "赛腾股份",
-      "price": 39.71,
-      "pct_chg": -3.94
+      "price": 39.67,
+      "pct_chg": -4.04
     },
     {
       "code": "603328",
       "name": "依顿电子",
-      "price": 9.7,
-      "pct_chg": 0.41
+      "price": 9.54,
+      "pct_chg": -1.24
     },
     {
       "code": "603662",
       "name": "柯力传感",
-      "price": 62.8,
-      "pct_chg": 4.25
+      "price": 62.78,
+      "pct_chg": 4.22
     },
     {
       "code": "603738",
       "name": "泰晶科技",
-      "price": 22.2,
-      "pct_chg": -1.55
+      "price": 22.11,
+      "pct_chg": -1.95
     },
     {
       "code": "603799",
       "name": "华友钴业",
-      "price": 33.5,
-      "pct_chg": -1.44
+      "price": 33.52,
+      "pct_chg": -1.38
     },
     {
       "code": "603883",
       "name": "老百姓",
-      "price": 16.42,
-      "pct_chg": -1.02
+      "price": 16.52,
+      "pct_chg": -0.42
     },
     {
       "code": "603898",
       "name": "好莱客",
-      "price": 14.19,
-      "pct_chg": 0.85
+      "price": 14.28,
+      "pct_chg": 1.49
     },
     {
       "code": "603920",
       "name": "世运电路",
-      "price": 36.2,
-      "pct_chg": 0.58
+      "price": 36.19,
+      "pct_chg": 0.56
     },
     {
       "code": "603977",
       "name": "国泰集团",
-      "price": 9.14,
-      "pct_chg": -0.65
+      "price": 9.2,
+      "pct_chg": 0.0
     },
     {
       "code": "603998",
       "name": "方盛制药",
-      "price": 11.13,
-      "pct_chg": -0.09
+      "price": 11.09,
+      "pct_chg": -0.45
     },
     {
       "code": "605133",
       "name": "嵘泰股份",
-      "price": 23.68,
-      "pct_chg": 0.04
+      "price": 23.63,
+      "pct_chg": -0.17
     },
     {
       "code": "605507",
       "name": "国邦医药",
-      "price": 16.72,
-      "pct_chg": 1.46
+      "price": 16.68,
+      "pct_chg": 1.21
     }
   ]
 }
