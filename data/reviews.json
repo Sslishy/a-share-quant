@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30 09:56:19",
+  "generated_at": "2026-12-31 09:56:58",
   "reviews": [
     {
       "generated_at": "2026-12-25 15:30:22",
@@ -2189,7 +2189,7 @@
       },
       "created_at": "2026-12-25",
       "engine_mode": "dual_ambush_regime",
-      "status": "champion",
+      "status": "active",
       "label": "2026-W52 赛马融合进化版",
       "strengths": [
         "选定周度优胜母本 `v1.0.0`（初代多因子基准版）：赛马综合分 `31.9`，胜率 `20.0%`，单笔均净收益 `-1.97%`，盈亏因子 `0.29`。",
@@ -2211,19 +2211,147 @@
         "last_win_rate_pct": null,
         "last_avg_ret_pct": null
       }
+    },
+    {
+      "version": "2.0.0",
+      "updated_at": "2026-12-30",
+      "description": "A股早盘硬风控量化公式 v2.0.0（重构买入端：弱市情绪<48空仓熔断 + 废除防空仓降门槛 + MA60中期多头 + CYQ获利盘>=55%且站上均价成本 + 5/10日主力持续净流入 + 行业互斥严选0~1只）",
+      "circuit_breaker": {
+        "enabled": true,
+        "disable_relaxation": true,
+        "min_regime_score": 48.0,
+        "min_up_ratio_pct": 45.0,
+        "max_strong_down_count": 80
+      },
+      "hard_gates": {
+        "enabled": true,
+        "min_dist_ma60_pct": 0.0,
+        "max_dist_ma60_pct": 22.0,
+        "min_ma60_slope_pct": -0.45,
+        "min_cyq_profit_ratio_pct": 55.0,
+        "max_cyq_profit_ratio_pct": 99.5,
+        "min_cyq_vs_avg_cost_pct": 0.0,
+        "min_today_main_net_wan": 500.0,
+        "min_prev5d_main_net_wan": 0.0,
+        "min_prev10d_main_net_wan": 0.0,
+        "min_total_score": 85.0,
+        "enforce_open_position_sector_mutex": true
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 120.0,
+        "min_float_cap_yi": 30.0,
+        "max_float_cap_yi": 1500.0,
+        "min_amount_wan": 3500.0,
+        "min_turnover_pct": 0.35,
+        "max_turnover_pct": 12.0,
+        "min_open_gap_pct": -0.4,
+        "max_open_gap_pct": 5.2,
+        "min_pct_chg": 0.5,
+        "max_pct_chg": 6.8,
+        "min_intraday_vs_open_pct": -0.4,
+        "min_vs_vwap_pct": 0.0,
+        "max_vs_vwap_pct": 3.8,
+        "max_pullback_from_high_pct": -1.8,
+        "min_close_pos": 0.62,
+        "cooldown_recent_days": 3,
+        "top_k_candidates_for_kline": 60,
+        "pick_count": 1
+      },
+      "ambush": {
+        "enabled": true,
+        "force_in_top3": false,
+        "max_pos_20d_for_ambush": 0.56,
+        "max_pos_20d_for_trial_base": 0.58,
+        "max_ret_5d_for_ambush": 5.0,
+        "max_pct_chg_for_ambush": 4.5,
+        "main_flow_target_wan": 4500.0,
+        "morning_flow_target_wan": 1200.0,
+        "min_active_buy_ratio": 0.55,
+        "min_slot_score": 85.0
+      },
+      "regime": {
+        "bull_score_min": 65.0,
+        "bear_score_max": 48.0,
+        "bull_buy_pullback_atr": 0.02,
+        "neutral_buy_pullback_atr": 0.15,
+        "ambush_buy_pullback_atr": 0.08,
+        "bear_buy_pullback_atr": 0.28,
+        "bull_max_pct_chg": 7.5,
+        "bear_max_open_gap_pct": 3.8
+      },
+      "factor_weights": {
+        "opening_momentum": 0.2207,
+        "volume_surge": 0.2014,
+        "trend_alignment": 0.1981,
+        "breakout_position": 0.1494,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1004
+      },
+      "factor_params": {
+        "ideal_open_gap_min": 0.5,
+        "ideal_open_gap_max": 3.5,
+        "ideal_volume_ratio_min": 1.5,
+        "ideal_volume_ratio_max": 6.5,
+        "ideal_rsi_min": 48.0,
+        "ideal_rsi_max": 72.0,
+        "ideal_atr_pct_min": 2.2,
+        "ideal_atr_pct_max": 5.5
+      },
+      "pricing": {
+        "buy_pullback_atr": 0.15,
+        "buy_zone_half_atr": 0.12,
+        "stop_loss_atr": 1.35,
+        "min_stop_loss_pct": 0.03,
+        "max_stop_loss_pct": 0.06,
+        "take_profit_atr": 2.3,
+        "min_risk_reward_ratio": 2.0,
+        "min_take_profit_pct": 0.06,
+        "max_take_profit_pct": 0.18,
+        "round_trip_cost_pct": 0.0015
+      },
+      "created_at": "2026-12-30",
+      "engine_mode": "dual_ambush_regime",
+      "status": "champion",
+      "label": "硬风控·筹码净空与空仓熔断版",
+      "strengths": [
+        "弱市空仓熔断（情绪<48或红盘率<45%直接0推荐空仓），彻底废除防空仓降门槛凑数机制",
+        "买入端前置120日MA60多头+CYQ筹码获利盘>=55%且站上均价成本，一票否决上方重套牢飞刀股",
+        "接入5日/10日主力累计净流入硬门槛+申万二级行业/主线互斥，每日严选至多0~1只"
+      ],
+      "known_flaws": [
+        "弱势震荡期空仓天数较多，交易频次显著低于旧版满仓模式"
+      ],
+      "eliminated_flaws": [
+        "淘汰买入端缺失MA60与CYQ筹码获利盘导致误买大空头死猫跳（美诺华/赣锋/永兴/中兴）的致命缺陷",
+        "淘汰二级防空仓放宽规则在退潮期降门槛硬塞3只标的的缺陷",
+        "淘汰仅看1~2日脉冲资金忽视5~10日主力持续出货及同板块重复持仓缺陷"
+      ],
+      "arena_stats": {
+        "weeks_evaluated": 0,
+        "total_filled": 0,
+        "consecutive_lag_weeks": 0,
+        "last_week": null,
+        "last_win_rate_pct": null,
+        "last_avg_ret_pct": null
+      }
     }
   ],
   "arena_leaderboard": [
     {
-      "total": 24,
-      "filled": 24,
-      "wins": 10,
-      "win_rate_pct": 41.7,
-      "tp_count": 3,
-      "sl_count": 12,
+      "total": 27,
+      "filled": 27,
+      "wins": 12,
+      "win_rate_pct": 44.4,
+      "tp_count": 4,
+      "sl_count": 14,
       "holding_count": 9,
-      "avg_ret_pct": -0.94,
-      "sum_ret_pct": -22.47,
+      "avg_ret_pct": -0.68,
+      "sum_ret_pct": -18.33,
       "version": "1.0.0",
       "label": "初代多因子基准版",
       "status": "active",
@@ -2241,15 +2369,15 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
-      "wins": 10,
-      "win_rate_pct": 41.7,
-      "tp_count": 3,
-      "sl_count": 12,
+      "total": 27,
+      "filled": 27,
+      "wins": 12,
+      "win_rate_pct": 44.4,
+      "tp_count": 4,
+      "sl_count": 14,
       "holding_count": 9,
-      "avg_ret_pct": -0.94,
-      "sum_ret_pct": -22.47,
+      "avg_ret_pct": -0.68,
+      "sum_ret_pct": -18.33,
       "version": "1.1.0",
       "label": "防追高首轮迭代版",
       "status": "active",
@@ -2269,15 +2397,15 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
-      "wins": 10,
-      "win_rate_pct": 41.7,
-      "tp_count": 3,
-      "sl_count": 12,
+      "total": 27,
+      "filled": 27,
+      "wins": 12,
+      "win_rate_pct": 44.4,
+      "tp_count": 4,
+      "sl_count": 14,
       "holding_count": 9,
-      "avg_ret_pct": -0.94,
-      "sum_ret_pct": -22.47,
+      "avg_ret_pct": -0.68,
+      "sum_ret_pct": -18.33,
       "version": "1.2.0",
       "label": "箱体突破强化版",
       "status": "active",
@@ -2297,20 +2425,20 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
+      "total": 27,
+      "filled": 27,
       "wins": 12,
-      "win_rate_pct": 50.0,
+      "win_rate_pct": 44.4,
       "tp_count": 3,
-      "sl_count": 8,
-      "holding_count": 13,
-      "avg_ret_pct": -0.28,
-      "sum_ret_pct": -6.67,
+      "sl_count": 10,
+      "holding_count": 14,
+      "avg_ret_pct": -0.29,
+      "sum_ret_pct": -7.78,
       "version": "1.3.0",
       "label": "主力底仓埋伏偏重版",
       "status": "active",
       "engine_mode": "ambush_v13",
-      "ambush_count": 11,
+      "ambush_count": 14,
       "strengths": [
         "重仓捕捉近2日主力大单建仓（数千万至数亿）的低中位标的",
         "弱势行情下防御倾向鲜明，全部聚焦主力高净流入底仓股"
@@ -2326,20 +2454,20 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
+      "total": 27,
+      "filled": 27,
       "wins": 9,
-      "win_rate_pct": 37.5,
+      "win_rate_pct": 33.3,
       "tp_count": 1,
-      "sl_count": 12,
-      "holding_count": 11,
-      "avg_ret_pct": -1.64,
-      "sum_ret_pct": -39.4,
+      "sl_count": 14,
+      "holding_count": 12,
+      "avg_ret_pct": -1.53,
+      "sum_ret_pct": -41.22,
       "version": "1.4.0",
       "label": "攻守均衡双模+共振版",
       "status": "active",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 8,
+      "ambush_count": 9,
       "strengths": [
         "兼顾 🚀主升突破（跨代共振优先）与 🎯真低位未涨埋伏，杜绝单一风格霸榜",
         "按大盘强弱自动调节突破与埋伏席位配比及挂单深浅"
@@ -2361,8 +2489,8 @@
       "tp_count": 1,
       "sl_count": 12,
       "holding_count": 2,
-      "avg_ret_pct": -3.01,
-      "sum_ret_pct": -45.22,
+      "avg_ret_pct": -3.1,
+      "sum_ret_pct": -46.52,
       "version": "1.5.0",
       "label": "2026-W49 赛马融合进化版",
       "status": "eliminated",
@@ -2382,20 +2510,20 @@
       "eliminated_reason": "2026-W52 赛马淘汰：胜率 6.7%、均收益 -3.82%，显著落后优胜版本 v1.0.0 (-1.97%)"
     },
     {
-      "total": 24,
-      "filled": 24,
-      "wins": 10,
-      "win_rate_pct": 41.7,
-      "tp_count": 1,
-      "sl_count": 11,
-      "holding_count": 12,
-      "avg_ret_pct": -0.86,
-      "sum_ret_pct": -20.72,
+      "total": 27,
+      "filled": 27,
+      "wins": 9,
+      "win_rate_pct": 33.3,
+      "tp_count": 2,
+      "sl_count": 12,
+      "holding_count": 13,
+      "avg_ret_pct": -0.28,
+      "sum_ret_pct": -7.5,
       "version": "1.6.0",
       "label": "09:55分歧确认·VWAP防回落版",
       "status": "active",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 2,
+      "ambush_count": 3,
       "strengths": [
         "推迟至 09:55 避开 09:30-09:45 隔夜单情绪脉冲与虚高量比陷阱",
         "硬性要求现价站稳当日分时均价线（VWAP）上方（min_vs_vwap_pct >= 0.0%）",
@@ -2410,20 +2538,20 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
+      "total": 27,
+      "filled": 27,
       "wins": 8,
-      "win_rate_pct": 33.3,
+      "win_rate_pct": 29.6,
       "tp_count": 1,
-      "sl_count": 13,
-      "holding_count": 10,
-      "avg_ret_pct": -1.74,
-      "sum_ret_pct": -41.83,
+      "sl_count": 14,
+      "holding_count": 12,
+      "avg_ret_pct": -1.38,
+      "sum_ret_pct": -37.31,
       "version": "1.7.0",
       "label": "2026-W50 赛马融合进化版",
       "status": "active",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 8,
+      "ambush_count": 9,
       "strengths": [
         "选定周度优胜母本 `v1.3.0`（主力底仓埋伏偏重版）：赛马综合分 `82.7`，胜率 `80.0%`，单笔均净收益 `+5.24%`，盈亏因子 `47.49`。",
         "取优保留【🎯提前埋伏】优先席位：本周埋伏组 12 笔（胜率 `75.0%`，均收益 `+5.86%`）优于/持平高位突破组 18 笔（胜率 `66.7%`，均收益 `+2.15%`）。"
@@ -2437,20 +2565,20 @@
       "eliminated_reason": null
     },
     {
-      "total": 24,
-      "filled": 24,
+      "total": 27,
+      "filled": 27,
       "wins": 8,
-      "win_rate_pct": 33.3,
+      "win_rate_pct": 29.6,
       "tp_count": 1,
-      "sl_count": 13,
-      "holding_count": 10,
-      "avg_ret_pct": -1.74,
-      "sum_ret_pct": -41.87,
+      "sl_count": 14,
+      "holding_count": 12,
+      "avg_ret_pct": -1.38,
+      "sum_ret_pct": -37.35,
       "version": "1.8.0",
       "label": "2026-W51 赛马融合进化版",
       "status": "active",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 8,
+      "ambush_count": 9,
       "strengths": [
         "选定周度优胜母本 `v1.3.0`（主力底仓埋伏偏重版）：赛马综合分 `46.6`，胜率 `33.3%`，单笔均净收益 `+0.43%`，盈亏因子 `1.37`。",
         "取优保留【🎯提前埋伏】优先席位：本周埋伏组 14 笔（胜率 `42.9%`，均收益 `+0.85%`）优于/持平高位突破组 29 笔（胜率 `10.3%`，均收益 `-1.66%`）。",
@@ -2465,20 +2593,20 @@
       "eliminated_reason": null
     },
     {
-      "total": 9,
-      "filled": 9,
-      "wins": 5,
-      "win_rate_pct": 55.6,
-      "tp_count": 0,
-      "sl_count": 1,
-      "holding_count": 8,
-      "avg_ret_pct": 0.19,
-      "sum_ret_pct": 1.71,
+      "total": 12,
+      "filled": 12,
+      "wins": 6,
+      "win_rate_pct": 50.0,
+      "tp_count": 1,
+      "sl_count": 2,
+      "holding_count": 9,
+      "avg_ret_pct": 1.13,
+      "sum_ret_pct": 13.51,
       "version": "1.9.0",
       "label": "2026-W52 赛马融合进化版",
-      "status": "champion",
+      "status": "active",
       "engine_mode": "dual_ambush_regime",
-      "ambush_count": 4,
+      "ambush_count": 5,
       "strengths": [
         "选定周度优胜母本 `v1.0.0`（初代多因子基准版）：赛马综合分 `31.9`，胜率 `20.0%`，单笔均净收益 `-1.97%`，盈亏因子 `0.29`。",
         "取优保留【🎯提前埋伏】优先席位：本周埋伏组 11 笔（胜率 `27.3%`，均收益 `-1.48%`）优于/持平高位突破组 32 笔（胜率 `9.4%`，均收益 `-2.97%`）。"
@@ -2490,6 +2618,36 @@
         "淘汰落后公式版本 `v1.5.0`（2026-W49 赛马融合进化版）：2026-W52 赛马淘汰：胜率 6.7%、均收益 -3.82%，显著落后优胜版本 v1.0.0 (-1.97%)，移出每日活跃赛马池。",
         "淘汰过窄止损被洗盘缺点：`stop_loss_atr` `1.25` → `1.35`（本周出现 3 次止损后反弹≥3%）。",
         "淘汰止盈过高坐过山车缺点：`take_profit_atr` `2.45` → `2.3`（本周 3 笔浮盈≥5%回吐）。"
+      ],
+      "eliminated_reason": null
+    },
+    {
+      "total": 1,
+      "filled": 1,
+      "wins": 0,
+      "win_rate_pct": 0.0,
+      "tp_count": 0,
+      "sl_count": 0,
+      "holding_count": 1,
+      "avg_ret_pct": -0.31,
+      "sum_ret_pct": -0.31,
+      "version": "2.0.0",
+      "label": "硬风控·筹码净空与空仓熔断版",
+      "status": "champion",
+      "engine_mode": "dual_ambush_regime",
+      "ambush_count": 0,
+      "strengths": [
+        "弱市空仓熔断（情绪<48或红盘率<45%直接0推荐空仓），彻底废除防空仓降门槛凑数机制",
+        "买入端前置120日MA60多头+CYQ筹码获利盘>=55%且站上均价成本，一票否决上方重套牢飞刀股",
+        "接入5日/10日主力累计净流入硬门槛+申万二级行业/主线互斥，每日严选至多0~1只"
+      ],
+      "known_flaws": [
+        "弱势震荡期空仓天数较多，交易频次显著低于旧版满仓模式"
+      ],
+      "eliminated_flaws": [
+        "淘汰买入端缺失MA60与CYQ筹码获利盘导致误买大空头死猫跳（美诺华/赣锋/永兴/中兴）的致命缺陷",
+        "淘汰二级防空仓放宽规则在退潮期降门槛硬塞3只标的的缺陷",
+        "淘汰仅看1~2日脉冲资金忽视5~10日主力持续出货及同板块重复持仓缺陷"
       ],
       "eliminated_reason": null
     }
@@ -2616,7 +2774,7 @@
       "created_at": "2026-12-03",
       "updated_at": "2026-12-03",
       "engine_mode": "tail_v21",
-      "status": "champion",
+      "status": "active",
       "label": "主力暗吸·中小盘中枢潜伏版",
       "description": "新增14:30全天主力净流入过滤与暗吸加分，收紧流通市值<=240亿、前5日涨幅<=8.5%，中枢起跳[42%,85%]，优化次日+2.8%~4.8%高落袋锁盈",
       "strengths": [
@@ -2712,6 +2870,129 @@
         "max_stop_loss_pct": 0.05,
         "max_hold_days": 3
       }
+    },
+    {
+      "version": "2.2.0",
+      "updated_at": "2026-12-30",
+      "engine_mode": "tail_v22",
+      "label": "筹码净空·多日资金熔断版",
+      "aligned_morning_version": "2.0.0",
+      "description": "A股尾盘硬风控潜伏量化公式 v2.2.0（新增14:30弱市空仓熔断 + 废除二级降门槛补齐 + MA60中期多头 + CYQ获利盘58%~85%净空区防套牢与高位派发 + 5/10日主力持续净流入 + 跨早尾盘行业互斥严选0~1只）",
+      "circuit_breaker": {
+        "enabled": true,
+        "disable_relaxation": true,
+        "min_regime_score": 46.0,
+        "min_up_ratio_pct": 43.0,
+        "max_strong_down_count": 80
+      },
+      "hard_gates": {
+        "enabled": true,
+        "min_dist_ma60_pct": 1.0,
+        "max_dist_ma60_pct": 20.0,
+        "min_ma60_slope_pct": -0.22,
+        "min_cyq_profit_ratio_pct": 58.0,
+        "max_cyq_profit_ratio_pct": 85.0,
+        "min_cyq_vs_avg_cost_pct": 1.5,
+        "min_today_main_net_wan": 450.0,
+        "min_5d_total_main_net_wan": -1800.0,
+        "min_10d_total_main_net_wan": 500.0,
+        "min_total_score": 82.0
+      },
+      "universe": {
+        "allowed_boards": [
+          "main"
+        ],
+        "exclude_st": true,
+        "min_price": 5.0,
+        "max_price": 95.0,
+        "min_float_cap_yi": 35.0,
+        "max_float_cap_yi": 240.0,
+        "min_amount_wan": 12000.0,
+        "min_turnover_pct": 2.5,
+        "max_turnover_pct": 11.5,
+        "min_volume_ratio": 0.9,
+        "max_volume_ratio": 3.5,
+        "max_open_gap_pct": 3.0,
+        "min_pct_chg": -0.3,
+        "max_pct_chg": 3.8,
+        "min_close_pos": 0.7,
+        "max_pullback_from_high_pct": -1.6,
+        "min_vs_vwap_pct": 0.0,
+        "max_vs_vwap_pct": 2.2,
+        "min_main_net_wan": 450.0,
+        "min_main_ratio_pct": 1.0,
+        "cooldown_recent_days": 3,
+        "exclude_same_day_morning_picks": true,
+        "exclude_open_positions": true,
+        "top_k_candidates_for_kline": 65,
+        "pick_count": 1
+      },
+      "kline_filters": {
+        "require_above_ma20": true,
+        "min_ma5_vs_ma20_ratio": 0.99,
+        "min_atr14_pct": 3.2,
+        "max_atr14_pct": 8.0,
+        "min_pos_20d": 0.42,
+        "max_pos_20d": 0.96,
+        "min_rsi14": 45.0,
+        "max_rsi14": 68.0,
+        "max_ret_5d_pct": 8.5,
+        "max_dist_ma20_pct": 8.5
+      },
+      "factor_weights": {
+        "elasticity_atr_cap": 0.22,
+        "stealth_main_inflow": 0.22,
+        "tail_coil_strength": 0.18,
+        "box_breakout_coil": 0.16,
+        "mild_launch_momentum": 0.12,
+        "trend_ma_alignment": 0.1
+      },
+      "factor_params": {
+        "ideal_pos_20d_min": 0.42,
+        "ideal_pos_20d_max": 0.85,
+        "ideal_atr_pct_min": 3.5,
+        "ideal_atr_pct_max": 6.2,
+        "ideal_float_cap_min": 42.0,
+        "ideal_float_cap_max": 165.0,
+        "ideal_pct_chg_min": 0.6,
+        "ideal_pct_chg_max": 3.2,
+        "ideal_turnover_min": 3.0,
+        "ideal_turnover_max": 8.2,
+        "ideal_volume_ratio_min": 1.0,
+        "ideal_volume_ratio_max": 2.4,
+        "ideal_rsi_min": 45.0,
+        "ideal_rsi_max": 62.0,
+        "target_main_inflow_wan": 3000.0
+      },
+      "pricing": {
+        "buy_pullback_pct": 0.0025,
+        "buy_zone_half_pct": 0.0045,
+        "partial_tp_atr": 0.78,
+        "min_partial_tp_pct": 0.028,
+        "max_partial_tp_pct": 0.048,
+        "take_profit_atr": 1.75,
+        "min_risk_reward_ratio": 1.9,
+        "min_take_profit_pct": 0.055,
+        "max_take_profit_pct": 0.108,
+        "stop_loss_atr": 1.05,
+        "min_stop_loss_pct": 0.028,
+        "max_stop_loss_pct": 0.05,
+        "max_hold_days": 3
+      },
+      "created_at": "2026-12-30",
+      "status": "champion",
+      "strengths": [
+        "14:30弱市空仓熔断（情绪<46或红盘率<43%直接空仓），彻底废除二级弹性补齐",
+        "CYQ获利盘锁定58%~85%黄金净空区且站上MA60+1%以上，双向拦截上方重套牢（<58%）与高位派发顶（>85%）",
+        "5/10日主力累计净流入硬门槛 + 跨早尾盘及持仓行业互斥，每日至多精选0~1只"
+      ],
+      "known_flaws": [
+        "严苛硬门槛下多数震荡弱势日将保持空仓"
+      ],
+      "eliminated_flaws": [
+        "淘汰 v2.1.0 买入 MA60 下方阴跌股（如美诺华）与获利盘>87%高位派发股（如野马电池/顺钠股份）的缺陷",
+        "淘汰弱势日二级降门槛硬凑3只隔夜票导致连续止损的缺陷"
+      ]
     }
   ],
   "tail_arena_leaderboard": [
@@ -2745,10 +3026,10 @@
       "wins": 2,
       "win_rate_pct": 9.5,
       "tp_count": 1,
-      "sl_count": 17,
-      "holding_count": 3,
-      "avg_ret_pct": -3.47,
-      "sum_ret_pct": -72.85,
+      "sl_count": 18,
+      "holding_count": 2,
+      "avg_ret_pct": -3.58,
+      "sum_ret_pct": -75.22,
       "version": "2.0.0",
       "label": "箱体上沿波段版",
       "status": "active",
@@ -2769,16 +3050,16 @@
     {
       "total": 21,
       "filled": 21,
-      "wins": 2,
-      "win_rate_pct": 9.5,
+      "wins": 1,
+      "win_rate_pct": 4.8,
       "tp_count": 1,
-      "sl_count": 14,
-      "holding_count": 6,
-      "avg_ret_pct": -2.95,
-      "sum_ret_pct": -61.98,
+      "sl_count": 15,
+      "holding_count": 5,
+      "avg_ret_pct": -3.04,
+      "sum_ret_pct": -63.77,
       "version": "2.1.0",
       "label": "主力暗吸·中小盘中枢潜伏版",
-      "status": "champion",
+      "status": "active",
       "engine_mode": "tail_v21",
       "strengths": [
         "14:30全天资金定型后识别「涨幅温和+主力暗中大额净流入」标的，剔除尾盘出货股",
@@ -2793,9 +3074,59 @@
         "淘汰无资金流向过滤买入主力大额净流出标的的缺点"
       ],
       "eliminated_reason": null
+    },
+    {
+      "total": 0,
+      "filled": 0,
+      "wins": 0,
+      "win_rate_pct": 0.0,
+      "tp_count": 0,
+      "sl_count": 0,
+      "holding_count": 0,
+      "avg_ret_pct": 0.0,
+      "sum_ret_pct": 0.0,
+      "version": "2.2.0",
+      "label": "筹码净空·多日资金熔断版",
+      "status": "champion",
+      "engine_mode": "tail_v22",
+      "strengths": [
+        "14:30弱市空仓熔断（情绪<46或红盘率<43%直接空仓），彻底废除二级弹性补齐",
+        "CYQ获利盘锁定58%~85%黄金净空区且站上MA60+1%以上，双向拦截上方重套牢（<58%）与高位派发顶（>85%）",
+        "5/10日主力累计净流入硬门槛 + 跨早尾盘及持仓行业互斥，每日至多精选0~1只"
+      ],
+      "known_flaws": [
+        "严苛硬门槛下多数震荡弱势日将保持空仓"
+      ],
+      "eliminated_flaws": [
+        "淘汰 v2.1.0 买入 MA60 下方阴跌股（如美诺华）与获利盘>87%高位派发股（如野马电池/顺钠股份）的缺陷",
+        "淘汰弱势日二级降门槛硬凑3只隔夜票导致连续止损的缺陷"
+      ],
+      "eliminated_reason": null
     }
   ],
   "formula_history": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-30",
+      "week": "2026-W53",
+      "reason": "架构重构 v2.0.0：针对近两周71笔实盘亏损归因，废除防空仓放宽规则，新增弱市空仓熔断、MA60中期多头、CYQ筹码获利盘>=55%、5/10日主力持续净流入与行业互斥五大硬风控（每日严选0~1只）",
+      "metrics": null,
+      "changes": [
+        "新增【🛑弱市空仓熔断】（情绪<48或红盘率<45%输出0推荐），彻底删除二级防空仓降门槛凑数逻辑",
+        "K线升级至120日并前置【MA60多头 + CYQ筹码净空区】一票否决（要求距MA60>=0%、获利盘>=55%、现价>=全市场均价成本）",
+        "资金流升级至10日周期：要求今日>=500万且近5日、近10日主力累计净额均>=0，剔除下跌中继单日诱多票",
+        "新增申万二级行业/最相关主线与现有持仓互斥，单日精选上限由3只压缩至0~1只",
+        "周度进化新增熊市空仓保护锁，禁止向负收益旧母本回退或覆盖硬风控门槛"
+      ],
+      "factor_weights": {
+        "opening_momentum": 0.2207,
+        "volume_surge": 0.2014,
+        "trend_alignment": 0.1981,
+        "breakout_position": 0.1494,
+        "rsi_health": 0.13,
+        "volatility_quality": 0.1004
+      }
+    },
     {
       "version": "1.9.0",
       "date": "2026-12-25",
@@ -3978,9 +4309,30 @@
     }
   ],
   "current_morning_formula": {
-    "version": "1.9.0",
-    "updated_at": "2026-12-25",
-    "description": "A股早盘双模量化公式 v1.9.0（由 2026-W52 多版本赛马优胜母本 v1.0.0 取优去劣进化生成）",
+    "version": "2.0.0",
+    "updated_at": "2026-12-30",
+    "description": "A股早盘硬风控量化公式 v2.0.0（重构买入端：弱市情绪<48空仓熔断 + 废除防空仓降门槛 + MA60中期多头 + CYQ获利盘>=55%且站上均价成本 + 5/10日主力持续净流入 + 行业互斥严选0~1只）",
+    "circuit_breaker": {
+      "enabled": true,
+      "disable_relaxation": true,
+      "min_regime_score": 48.0,
+      "min_up_ratio_pct": 45.0,
+      "max_strong_down_count": 80
+    },
+    "hard_gates": {
+      "enabled": true,
+      "min_dist_ma60_pct": 0.0,
+      "max_dist_ma60_pct": 22.0,
+      "min_ma60_slope_pct": -0.45,
+      "min_cyq_profit_ratio_pct": 55.0,
+      "max_cyq_profit_ratio_pct": 99.5,
+      "min_cyq_vs_avg_cost_pct": 0.0,
+      "min_today_main_net_wan": 500.0,
+      "min_prev5d_main_net_wan": 0.0,
+      "min_prev10d_main_net_wan": 0.0,
+      "min_total_score": 85.0,
+      "enforce_open_position_sector_mutex": true
+    },
     "universe": {
       "allowed_boards": [
         "main"
@@ -4002,12 +4354,13 @@
       "max_vs_vwap_pct": 3.8,
       "max_pullback_from_high_pct": -1.8,
       "min_close_pos": 0.62,
+      "cooldown_recent_days": 3,
       "top_k_candidates_for_kline": 60,
-      "pick_count": 3
+      "pick_count": 1
     },
     "ambush": {
       "enabled": true,
-      "force_in_top3": true,
+      "force_in_top3": false,
       "max_pos_20d_for_ambush": 0.56,
       "max_pos_20d_for_trial_base": 0.58,
       "max_ret_5d_for_ambush": 5.0,
@@ -4015,11 +4368,11 @@
       "main_flow_target_wan": 4500.0,
       "morning_flow_target_wan": 1200.0,
       "min_active_buy_ratio": 0.55,
-      "min_slot_score": 72.0
+      "min_slot_score": 85.0
     },
     "regime": {
       "bull_score_min": 65.0,
-      "bear_score_max": 42.0,
+      "bear_score_max": 48.0,
       "bull_buy_pullback_atr": 0.02,
       "neutral_buy_pullback_atr": 0.15,
       "ambush_buy_pullback_atr": 0.08,
@@ -4050,7 +4403,7 @@
       "buy_zone_half_atr": 0.12,
       "stop_loss_atr": 1.35,
       "min_stop_loss_pct": 0.03,
-      "max_stop_loss_pct": 0.065,
+      "max_stop_loss_pct": 0.06,
       "take_profit_atr": 2.3,
       "min_risk_reward_ratio": 2.0,
       "min_take_profit_pct": 0.06,
@@ -4065,10 +4418,32 @@
     }
   },
   "current_tail_formula": {
-    "version": "2.1.0",
-    "updated_at": "2026-12-03",
-    "aligned_morning_version": "1.4.0",
-    "description": "A股尾盘主力暗吸与中小盘中枢潜伏量化公式 v2.1.0（基于24笔实盘回测归因：剔除大市值与5日过热接盘，新增14:30全天主力净流入硬门槛，优化次日+3%~4.8%高胜率分批锁盈）",
+    "version": "2.2.0",
+    "updated_at": "2026-12-30",
+    "engine_mode": "tail_v22",
+    "label": "筹码净空·多日资金熔断版",
+    "aligned_morning_version": "2.0.0",
+    "description": "A股尾盘硬风控潜伏量化公式 v2.2.0（新增14:30弱市空仓熔断 + 废除二级降门槛补齐 + MA60中期多头 + CYQ获利盘58%~85%净空区防套牢与高位派发 + 5/10日主力持续净流入 + 跨早尾盘行业互斥严选0~1只）",
+    "circuit_breaker": {
+      "enabled": true,
+      "disable_relaxation": true,
+      "min_regime_score": 46.0,
+      "min_up_ratio_pct": 43.0,
+      "max_strong_down_count": 80
+    },
+    "hard_gates": {
+      "enabled": true,
+      "min_dist_ma60_pct": 1.0,
+      "max_dist_ma60_pct": 20.0,
+      "min_ma60_slope_pct": -0.22,
+      "min_cyq_profit_ratio_pct": 58.0,
+      "max_cyq_profit_ratio_pct": 85.0,
+      "min_cyq_vs_avg_cost_pct": 1.5,
+      "min_today_main_net_wan": 450.0,
+      "min_5d_total_main_net_wan": -1800.0,
+      "min_10d_total_main_net_wan": 500.0,
+      "min_total_score": 82.0
+    },
     "universe": {
       "allowed_boards": [
         "main"
@@ -4090,22 +4465,22 @@
       "max_pullback_from_high_pct": -1.6,
       "min_vs_vwap_pct": 0.0,
       "max_vs_vwap_pct": 2.2,
-      "min_main_net_wan": -500.0,
-      "min_main_ratio_pct": -3.0,
+      "min_main_net_wan": 450.0,
+      "min_main_ratio_pct": 1.0,
       "cooldown_recent_days": 3,
       "exclude_same_day_morning_picks": true,
       "exclude_open_positions": true,
       "top_k_candidates_for_kline": 65,
-      "pick_count": 3
+      "pick_count": 1
     },
     "kline_filters": {
-      "require_above_ma20": false,
-      "min_ma5_vs_ma20_ratio": 0.975,
+      "require_above_ma20": true,
+      "min_ma5_vs_ma20_ratio": 0.99,
       "min_atr14_pct": 3.2,
       "max_atr14_pct": 8.0,
-      "min_pos_20d": 0.35,
+      "min_pos_20d": 0.42,
       "max_pos_20d": 0.96,
-      "min_rsi14": 42.0,
+      "min_rsi14": 45.0,
       "max_rsi14": 68.0,
       "max_ret_5d_pct": 8.5,
       "max_dist_ma20_pct": 8.5
